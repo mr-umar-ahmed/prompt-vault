@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Prompt Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .lab-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .lab-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    /* Main content area */
+    .lab-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+    }
+
+    /* Form fields */
+    .lab-field {
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .lab-field label {
+      display: block;
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .lab-field input,
+    .lab-field select {
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      padding: clamp(12px, 3vw, 14px) clamp(14px, 3vw, 18px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .lab-field input:focus,
+    .lab-field select:focus {
+      border-color: #FFC529;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.15);
+      background: #FFFFFF;
+    }
+
+    .lab-field textarea {
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      padding: clamp(14px, 3vw, 16px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      min-height: clamp(120px, 30vw, 160px);
+      resize: vertical;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+
+    .lab-field textarea:focus {
+      border-color: #FFC529;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.15);
+      background: #FFFFFF;
+    }
+
+    /* Character counter */
+    .char-counter {
+      text-align: right;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+      margin-top: 6px;
+    }
+
+    .char-counter.warning {
+      color: #FF6B35;
+    }
+
+    .char-counter.error {
+      color: #FF4D4F;
+      font-weight: 600;
+    }
+
+    /* Preview section */
+    .lab-preview {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .lab-preview:hover {
+      border-color: #FFC529;
+      box-shadow: 0 6px 16px rgba(255, 197, 41, 0.1);
+    }
+
+    .lab-preview-title {
+      font-size: clamp(15px, 3.8vw, 18px);
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #111111;
+    }
+
+    .lab-preview-meta {
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .meta-tag {
+      background: #FFF7DF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: clamp(10px, 2.5vw, 12px);
+      font-weight: 600;
+      border: 1px solid rgba(255, 197, 41, 0.3);
+    }
+
+    .preview-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #333333;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .preview-placeholder {
+      color: #999999;
+      font-style: italic;
+    }
+
+    /* Action buttons */
+    .lab-actions {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+      margin-top: clamp(20px, 5vw, 24px);
+    }
+
+    .lab-actions button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      height: clamp(44px, 10vw, 48px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #F4F4F4;
+      color: #111111;
+    }
+
+    .btn-secondary:active {
+      background: #E8E8E8;
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    /* Auto-save indicator */
+    .save-status {
+      text-align: center;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+      margin-top: 12px;
+      height: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .save-status.saving {
+      color: #FFC529;
+    }
+
+    .save-status.saved {
+      color: #52C41A;
+    }
+
+    /* Quick actions toolbar */
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quick-action {
+      background: #FFFFFF;
+      border: 2px solid #F4F4F4;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .quick-action:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    /* Floating action button for mobile */
+    .fab {
+      position: fixed;
+      bottom: clamp(20px, 6vw, 28px);
+      right: clamp(20px, 5vw, 24px);
+      width: clamp(56px, 12vw, 64px);
+      height: clamp(56px, 12vw, 64px);
+      border-radius: 50%;
+      background: #111111;
+      color: white;
+      border: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      z-index: 90;
+      transition: all 0.3s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.9);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Loading states */
+    .btn-loading {
+      position: relative;
+      color: transparent;
+    }
+
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* NEW: Help section */
+    .help-section {
+      background: #FFF7DF;
+      border-radius: 16px;
+      padding: clamp(16px, 4vw, 20px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      border: 2px solid rgba(255, 197, 41, 0.3);
+    }
+
+    .help-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #111111;
+    }
+
+    .help-content {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      line-height: 1.5;
+    }
+
+    .help-tip {
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tip-icon {
+      font-size: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* NEW: Prompt examples */
+    .examples-section {
+      background: white;
+      border-radius: 16px;
+      padding: clamp(16px, 4vw, 20px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .examples-header {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .example-card {
+      background: #FFF7DF;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .example-card:hover {
+      border-color: #FFC529;
+      transform: translateY(-2px);
+    }
+
+    .example-icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .example-title {
+      font-size: clamp(11px, 2.8vw, 13px);
+      font-weight: 600;
+      color: #111111;
+    }
+
+    /* NEW: Variable helper */
+    .variable-helper {
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      border: 2px solid #F4F4F4;
+    }
+
+    .variable-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .variable-title {
+      font-size: clamp(12px, 3vw, 14px);
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .variable-toggle {
+      background: none;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      color: #777777;
+    }
+
+    .variable-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .variable-item {
+      background: #FFF7DF;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: clamp(10px, 2.5vw, 12px);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .variable-item:active {
+      background: #FFC529;
+    }
+
+    /* NEW: Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111111;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* NEW: Prompt quality indicator */
+    .quality-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: clamp(11px, 2.8vw, 13px);
+    }
+
+    .quality-bar {
+      flex: 1;
+      height: 6px;
+      background: #F4F4F4;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .quality-fill {
+      height: 100%;
+      background: #FFC529;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    /* NEW: Prompt stats */
+    .prompt-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 380px) {
+      .lab-actions {
+        flex-direction: column;
+      }
+      
+      .quick-actions {
+        justify-content: center;
+      }
+      
+      .examples-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="lab-header">
+    <div class="back-button" id="back-home">←</div>
+    <div class="lab-title">Prompt Lab</div>
+    <div style="width: 44px;"></div> <!-- Spacer for balance -->
+  </div>
+
+  <div class="lab-body">
+    <!-- Help section -->
+    <div class="help-section">
+      <div class="help-header">
+        <span>💡</span>
+        <span>How to Write Effective Prompts</span>
+      </div>
+      <div class="help-content">
+        <p>Create clear, specific prompts that guide AI to produce better results. Follow these tips:</p>
+        <div class="help-tip">
+          <div class="tip-icon">🎯</div>
+          <div><strong>Be Specific:</strong> Include details about context, audience, and desired format</div>
+        </div>
+        <div class="help-tip">
+          <div class="tip-icon">📝</div>
+          <div><strong>Use Variables:</strong> Mark placeholders with [brackets] like [target audience] or [product name]</div>
+        </div>
+        <div class="help-tip">
+          <div class="tip-icon">📋</div>
+          <div><strong>Provide Examples:</strong> Show the AI what you're looking for with sample outputs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions toolbar -->
+    <div class="quick-actions">
+      <div class="quick-action" data-template="marketing">
+        <span>📈</span>
+        <span>Marketing</span>
+      </div>
+      <div class="quick-action" data-template="coding">
+        <span>💻</span>
+        <span>Coding</span>
+      </div>
+      <div class="quick-action" data-template="content">
+        <span>📝</span>
+        <span>Content</span>
+      </div>
+      <div class="quick-action" data-template="creative">
+        <span>🎨</span>
+        <span>Creative</span>
+      </div>
+    </div>
+
+    <!-- Prompt examples -->
+    <div class="examples-section">
+      <div class="examples-header">
+        <span>🚀</span>
+        <span>Quick Start Templates</span>
+      </div>
+      <div class="examples-grid">
+        <div class="example-card" data-example="blog-outline">
+          <div class="example-icon">📄</div>
+          <div class="example-title">Blog Outline</div>
+        </div>
+        <div class="example-card" data-example="product-description">
+          <div class="example-icon">🛍️</div>
+          <div class="example-title">Product Description</div>
+        </div>
+        <div class="example-card" data-example="email-sequence">
+          <div class="example-icon">📧</div>
+          <div class="example-title">Email Sequence</div>
+        </div>
+        <div class="example-card" data-example="social-media">
+          <div class="example-icon">📱</div>
+          <div class="example-title">Social Media</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main form -->
+    <div class="lab-field">
+      <label for="lab-title-input">Prompt Title</label>
+      <input id="lab-title-input" type="text" placeholder="e.g. Landing page for my SaaS app">
+    </div>
+
+    <div class="lab-field">
+      <label for="lab-category-input">Category</label>
+      <select id="lab-category-input">
+        <option>General</option>
+        <option>Marketing</option>
+        <option>Websites</option>
+        <option>Coding</option>
+        <option>Content</option>
+        <option>Creative</option>
+        <option>Business</option>
+        <option>Education</option>
+      </select>
+    </div>
+
+    <div class="lab-field">
+      <label for="lab-tags-input">Tags (comma separated)</label>
+      <input id="lab-tags-input" type="text" placeholder="landing page, saas, conversion">
+    </div>
+
+    <div class="lab-field">
+      <label for="lab-diff-input">Difficulty Level</label>
+      <select id="lab-diff-input">
+        <option>Beginner</option>
+        <option>Intermediate</option>
+        <option>Advanced</option>
+      </select>
+    </div>
+
+    <div class="lab-field">
+      <label for="lab-textarea">Prompt Content</label>
+      <textarea id="lab-textarea" placeholder="Write your full prompt here...&#10;&#10;Example:&#10;You are an expert copywriter. Write a compelling landing page hero section for a [product type] that targets [audience]. Include a strong value proposition and call-to-action."></textarea>
+      <div class="char-counter" id="char-counter">0 characters</div>
+      
+      <!-- Variable helper -->
+      <div class="variable-helper">
+        <div class="variable-header">
+          <div class="variable-title">Quick Variables</div>
+          <button class="variable-toggle" id="variable-toggle">▼</button>
+        </div>
+        <div class="variable-list" id="variable-list">
+          <div class="variable-item" data-variable="[product name]">product name</div>
+          <div class="variable-item" data-variable="[target audience]">target audience</div>
+          <div class="variable-item" data-variable="[industry]">industry</div>
+          <div class="variable-item" data-variable="[tone]">tone</div>
+          <div class="variable-item" data-variable="[length]">length</div>
+          <div class="variable-item" data-variable="[format]">format</div>
+        </div>
+      </div>
+      
+      <!-- Quality indicator -->
+      <div class="quality-indicator">
+        <span>Prompt Quality:</span>
+        <div class="quality-bar">
+          <div class="quality-fill" id="quality-fill" style="width: 0%"></div>
+        </div>
+      </div>
+      
+      <!-- Prompt stats -->
+      <div class="prompt-stats">
+        <div class="stat-item">
+          <span>📊</span>
+          <span id="word-count">0 words</span>
+        </div>
+        <div class="stat-item">
+          <span>⏱️</span>
+          <span id="read-time">0 min read</span>
+        </div>
+        <div class="stat-item">
+          <span>🎯</span>
+          <span id="variable-count">0 variables</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview section -->
+    <div class="lab-preview">
+      <div class="lab-preview-title" id="preview-title">Preview Title</div>
+      <div class="lab-preview-meta" id="preview-meta">
+        <span class="meta-tag" id="preview-category">General</span>
+        <span class="meta-tag" id="preview-difficulty">Beginner</span>
+        <span id="preview-tags"></span>
+      </div>
+      <div class="preview-text" id="preview-text">
+        <span class="preview-placeholder">Your prompt preview will appear here as you type...</span>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="lab-actions">
+      <button class="btn-secondary" id="btn-clear">
+        <span>🗑️</span>
+        <span>Clear</span>
+      </button>
+      <button class="btn-secondary" id="btn-debug">
+        <span>🐛</span>
+        <span>Debug</span>
+      </button>
+      <button class="btn-primary" id="btn-save">
+        <span>💾</span>
+        <span>Save Prompt</span>
+      </button>
+    </div>
+
+    <!-- Auto-save status -->
+    <div class="save-status" id="save-status"></div>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button class="fab" id="fab-save" title="Save Prompt">
+    💾
+  </button>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  requireAuth();
+
+  const STORAGE_PROMPTS = 'promptvault_prompts';
+  const STORAGE_MY = 'promptvault_my_prompts';
+  const STORAGE_CURRENT = 'promptvault_lab_current';
+
+  // Template prompts for quick actions
+  const promptTemplates = {
+    marketing: {
+      title: "Marketing Email Campaign",
+      category: "Marketing",
+      tags: "email, marketing, campaign, conversion",
+      difficulty: "Intermediate",
+      description: `Write a compelling marketing email for our new [product name] that will be sent to [target audience]. 
+
+Key points to include:
+- Clear subject line that grabs attention
+- Personalized greeting
+- Strong value proposition
+- Benefits and features
+- Social proof or testimonials
+- Clear call-to-action
+- Sense of urgency
+
+Tone: [tone]
+Length: [length]`
+    },
+    coding: {
+      title: "Code Review Assistant",
+      category: "Coding",
+      tags: "code, review, debugging, best practices",
+      difficulty: "Advanced",
+      description: `You are an expert software engineer. Please review this code and provide:
+
+1. Code quality assessment
+2. Potential bugs or issues
+3. Performance improvements
+4. Security concerns
+5. Best practices recommendations
+6. Alternative approaches
+
+Please structure your response with clear sections and provide specific, actionable feedback.`
+    },
+    content: {
+      title: "Blog Post Outline",
+      category: "Content",
+      tags: "blog, content, outline, writing",
+      difficulty: "Beginner",
+      description: `Create a comprehensive blog post outline about [topic] for [target audience].
+
+The outline should include:
+- Attention-grabbing introduction
+- 3-5 main points with subpoints
+- Examples or case studies
+- Actionable tips
+- Compelling conclusion
+- Call-to-action
+
+Focus on providing value and making the content easy to follow.
+
+Format: [format]
+Length: [length]`
+    },
+    creative: {
+      title: "Creative Story Generator",
+      category: "Creative",
+      tags: "story, creative, writing, fiction",
+      difficulty: "Intermediate",
+      description: `Write a short creative story with the following elements:
+
+Genre: [genre]
+Main character: [character description]
+Setting: [time and place]
+Conflict: [main challenge]
+Theme: [underlying message]
+
+Requirements:
+- Vivid descriptions
+- Character development
+- Engaging dialogue
+- Emotional depth
+- Satisfying resolution
+
+Please make the story approximately [length] words.`
+    }
+  };
+
+  // Additional example templates
+  const exampleTemplates = {
+    "blog-outline": {
+      title: "Blog Post Outline Template",
+      category: "Content",
+      tags: "blog, outline, template",
+      difficulty: "Beginner",
+      description: `Create a comprehensive blog post outline about [topic] for [target audience]. 
+
+The outline should include:
+1. Introduction
+   - Hook to grab attention
+   - Thesis statement
+   - What readers will learn
+
+2. Main Points (3-5)
+   - Point 1: [main point 1]
+     - Supporting detail
+     - Example or evidence
+   - Point 2: [main point 2]
+     - Supporting detail
+     - Example or evidence
+   - Point 3: [main point 3]
+     - Supporting detail
+     - Example or evidence
+
+3. Conclusion
+   - Summary of key points
+   - Call-to-action
+   - Final thought
+
+Tone: [tone]
+Length: [length]`
+    },
+    "product-description": {
+      title: "Product Description Generator",
+      category: "Marketing",
+      tags: "product, description, ecommerce",
+      difficulty: "Intermediate",
+      description: `Write a compelling product description for [product name] that targets [target audience].
+
+Include these sections:
+1. Headline: Attention-grabbing title
+2. Key Benefits: 3-5 main benefits
+3. Features: Key specifications
+4. Use Cases: How customers can use it
+5. Social Proof: Testimonials or ratings
+6. Call-to-Action: Clear next step
+
+Tone: [tone]
+Length: [length]`
+    },
+    "email-sequence": {
+      title: "Email Sequence Template",
+      category: "Marketing",
+      tags: "email, sequence, automation",
+      difficulty: "Advanced",
+      description: `Create a [number]-part email sequence for [purpose] targeting [audience].
+
+Email 1: Introduction
+- Subject: [subject line 1]
+- Purpose: Introduce the topic
+- CTA: Learn more
+
+Email 2: Value Proposition
+- Subject: [subject line 2]
+- Purpose: Explain benefits
+- CTA: See how it works
+
+Email 3: Social Proof
+- Subject: [subject line 3]
+- Purpose: Share success stories
+- CTA: Get started
+
+Email 4: Urgency
+- Subject: [subject line 4]
+- Purpose: Create FOMO
+- CTA: Limited time offer
+
+Tone: [tone]
+Frequency: [frequency]`
+    },
+    "social-media": {
+      title: "Social Media Post Generator",
+      category: "Marketing",
+      tags: "social media, post, content",
+      difficulty: "Beginner",
+      description: `Create a [platform] post about [topic] for [target audience].
+
+Include:
+- Attention-grabbing hook
+- Main message/content
+- Relevant hashtags
+- Call-to-action
+- Visual description
+
+Platform: [platform]
+Tone: [tone]
+Length: [length]`
+    }
+  };
+
+  function getArray(key) {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    try { return JSON.parse(raw); } catch { return []; }
+  }
+
+  function saveArray(key, arr) {
+    localStorage.setItem(key, JSON.stringify(arr));
+  }
+
+  // DOM elements
+  const titleInput = document.getElementById('lab-title-input');
+  const categoryInput = document.getElementById('lab-category-input');
+  const tagsInput = document.getElementById('lab-tags-input');
+  const diffInput = document.getElementById('lab-diff-input');
+  const textInput = document.getElementById('lab-textarea');
+  const charCounter = document.getElementById('char-counter');
+
+  const prevTitle = document.getElementById('preview-title');
+  const prevMeta = document.getElementById('preview-meta');
+  const prevCategory = document.getElementById('preview-category');
+  const prevDifficulty = document.getElementById('preview-difficulty');
+  const prevTags = document.getElementById('preview-tags');
+  const prevText = document.getElementById('preview-text');
+
+  const saveStatus = document.getElementById('save-status');
+  const fabSave = document.getElementById('fab-save');
+  const toast = document.getElementById('toast');
+
+  // New elements
+  const qualityFill = document.getElementById('quality-fill');
+  const wordCount = document.getElementById('word-count');
+  const readTime = document.getElementById('read-time');
+  const variableCount = document.getElementById('variable-count');
+  const variableToggle = document.getElementById('variable-toggle');
+  const variableList = document.getElementById('variable-list');
+
+  let editingId = null;
+  let autoSaveTimer = null;
+  let hasUnsavedChanges = false;
+
+  // Show toast notification
+  function showToast(message, duration = 3000) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, duration);
+  }
+
+  // Calculate prompt quality score
+  function calculateQualityScore() {
+    const title = titleInput.value.trim();
+    const text = textInput.value.trim();
+    
+    if (!text) return 0;
+    
+    let score = 0;
+    
+    // Title presence (10 points)
+    if (title) score += 10;
+    
+    // Length (up to 30 points)
+    const wordCount = text.split(/\s+/).length;
+    if (wordCount >= 50) score += 30;
+    else if (wordCount >= 25) score += 20;
+    else if (wordCount >= 10) score += 10;
+    
+    // Structure (up to 30 points)
+    if (text.includes('\n')) score += 10;
+    if (text.includes('-') || text.includes('*') || text.includes('1.')) score += 10;
+    if (text.includes(':')) score += 10;
+    
+    // Variables (up to 20 points)
+    const variableMatches = text.match(/\[[^\]]+\]/g) || [];
+    if (variableMatches.length >= 2) score += 20;
+    else if (variableMatches.length >= 1) score += 10;
+    
+    // Specificity (up to 10 points)
+    if (text.includes('specific') || text.includes('detailed') || text.includes('example')) score += 10;
+    
+    return Math.min(score, 100);
+  }
+
+  // Update prompt stats
+  function updatePromptStats() {
+    const text = textInput.value;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const readingTime = Math.ceil(words / 200); // 200 wpm
+    const variables = (text.match(/\[[^\]]+\]/g) || []).length;
+    
+    wordCount.textContent = `${words} words`;
+    readTime.textContent = `${readingTime || 0} min read`;
+    variableCount.textContent = `${variables} variables`;
+    
+    // Update quality indicator
+    const qualityScore = calculateQualityScore();
+    qualityFill.style.width = `${qualityScore}%`;
+  }
+
+  // Character counter
+  function updateCharCounter() {
+    const count = textInput.value.length;
+    charCounter.textContent = `${count} characters`;
+    
+    if (count > 2000) {
+      charCounter.classList.add('error');
+    } else if (count > 1000) {
+      charCounter.classList.add('warning');
+    } else {
+      charCounter.classList.remove('warning', 'error');
+    }
+  }
+
+  // Update preview
+  function updatePreview() {
+    const title = titleInput.value.trim() || 'Untitled Prompt';
+    const category = categoryInput.value;
+    const difficulty = diffInput.value;
+    const tags = tagsInput.value.trim();
+    const text = textInput.value.trim();
+
+    prevTitle.textContent = title;
+    prevCategory.textContent = category;
+    prevDifficulty.textContent = difficulty;
+
+    // Update tags display
+    if (tags) {
+      const tagArray = tags.split(',').map(t => t.trim()).filter(Boolean);
+      prevTags.innerHTML = tagArray.map(tag => 
+        `<span class="meta-tag">#${tag}</span>`
+      ).join('');
+    } else {
+      prevTags.innerHTML = '';
+    }
+
+    // Update preview text
+    if (text) {
+      // Highlight variables in the preview
+      const highlightedText = text.replace(
+        /(\[[^\]]+\])/g, 
+        '<span style="background: #FFF7DF; padding: 2px 4px; border-radius: 4px; border: 1px solid #FFC529;">$1</span>'
+      );
+      prevText.innerHTML = highlightedText.replace(/\n/g, '<br>');
+      prevText.classList.remove('preview-placeholder');
+    } else {
+      prevText.innerHTML = '<span class="preview-placeholder">Your prompt preview will appear here as you type...</span>';
+      prevText.classList.add('preview-placeholder');
+    }
+
+    // Update stats
+    updatePromptStats();
+
+    // Mark as having unsaved changes
+    if (!hasUnsavedChanges && (titleInput.value || textInput.value)) {
+      hasUnsavedChanges = true;
+      showSaveStatus('unsaved');
+    }
+  }
+
+  // Auto-save functionality
+  function scheduleAutoSave() {
+    if (autoSaveTimer) {
+      clearTimeout(autoSaveTimer);
+    }
+    
+    autoSaveTimer = setTimeout(() => {
+      if (hasUnsavedChanges) {
+        savePrompt(true); // auto-save
+      }
+    }, 2000); // Save after 2 seconds of inactivity
+  }
+
+  // Save status indicator
+  function showSaveStatus(status) {
+    saveStatus.textContent = 
+      status === 'saving' ? 'Saving...' :
+      status === 'saved' ? '✓ All changes saved' :
+      status === 'unsaved' ? '● Unsaved changes' : '';
+    
+    saveStatus.className = `save-status ${status}`;
+  }
+
+  // Load from vault if any
+  function loadFromVaultIfAny() {
+    const raw = localStorage.getItem(STORAGE_CURRENT);
+    if (!raw) return;
+
+    try {
+      const p = JSON.parse(raw);
+      editingId = p.id || null;
+
+      titleInput.value = p.title || '';
+      categoryInput.value = p.category || 'General';
+      tagsInput.value = (p.tags || []).join(', ');
+      textInput.value = p.description || '';
+      diffInput.value = p.difficulty || 'Beginner';
+
+      updatePreview();
+      updateCharCounter();
+      showSaveStatus('saved');
+      hasUnsavedChanges = false;
+    } catch {}
+  }
+
+  // Apply template
+  function applyTemplate(templateKey) {
+    const template = promptTemplates[templateKey];
+    if (!template) return;
+
+    titleInput.value = template.title;
+    categoryInput.value = template.category;
+    tagsInput.value = template.tags;
+    diffInput.value = template.difficulty;
+    textInput.value = template.description;
+
+    updatePreview();
+    updateCharCounter();
+    showSaveStatus('unsaved');
+    hasUnsavedChanges = true;
+
+    showToast(`Applied ${templateKey} template`);
+  }
+
+  // Apply example
+  function applyExample(exampleKey) {
+    const example = exampleTemplates[exampleKey];
+    if (!example) return;
+
+    titleInput.value = example.title;
+    categoryInput.value = example.category;
+    tagsInput.value = example.tags;
+    diffInput.value = example.difficulty;
+    textInput.value = example.description;
+
+    updatePreview();
+    updateCharCounter();
+    showSaveStatus('unsaved');
+    hasUnsavedChanges = true;
+
+    showToast(`Applied ${example.title} template`);
+  }
+
+  // Insert variable at cursor position
+  function insertVariable(variable) {
+    const textarea = textInput;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    
+    textarea.value = text.substring(0, start) + variable + text.substring(end);
+    textarea.selectionStart = textarea.selectionEnd = start + variable.length;
+    textarea.focus();
+    
+    updatePreview();
+    updateCharCounter();
+    scheduleAutoSave();
+  }
+
+  // Clear form
+  function clearForm() {
+    if (hasUnsavedChanges && !confirm('Are you sure you want to clear the form? You have unsaved changes.')) {
+      return;
+    }
+    
+    titleInput.value = '';
+    categoryInput.value = 'General';
+    tagsInput.value = '';
+    diffInput.value = 'Beginner';
+    textInput.value = '';
+    
+    editingId = null;
+    hasUnsavedChanges = false;
+    
+    updatePreview();
+    updateCharCounter();
+    showSaveStatus('');
+    
+    showToast('Form cleared');
+  }
+
+  // Save prompt function
+  function savePrompt(isAutoSave = false) {
+    const title = titleInput.value.trim();
+    const category = categoryInput.value;
+    const tags = tagsInput.value.split(',').map(t => t.trim()).filter(Boolean);
+    const description = textInput.value.trim();
+    const difficulty = diffInput.value;
+
+    if (!title || !description) {
+      if (!isAutoSave) {
+        showToast('Title and prompt content are required');
+      }
+      return false;
+    }
+
+    if (!isAutoSave) {
+      showSaveStatus('saving');
+    }
+
+    let prompts = getArray(STORAGE_PROMPTS);
+    let myPrompts = getArray(STORAGE_MY);
+
+    let promptObj;
+
+    if (editingId) {
+      prompts = prompts.map(p =>
+        p.id === editingId ? { ...p, title, category, tags, description, difficulty } : p
+      );
+
+      myPrompts = myPrompts.map(p =>
+        p.id === editingId ? { ...p, title, category, tags, description, difficulty } : p
+      );
+
+      promptObj = prompts.find(p => p.id === editingId);
+
+    } else {
+      const id = 'pv_' + Date.now();
+      promptObj = { id, title, category, tags, description, difficulty };
+      prompts.push(promptObj);
+      myPrompts.push(promptObj);
+      editingId = id;
+    }
+
+    saveArray(STORAGE_PROMPTS, prompts);
+    saveArray(STORAGE_MY, myPrompts);
+    localStorage.setItem(STORAGE_CURRENT, JSON.stringify(promptObj));
+
+    if (!isAutoSave) {
+      showToast('Prompt saved successfully');
+      showSaveStatus('saved');
+    }
+    
+    hasUnsavedChanges = false;
+    return true;
+  }
+
+  // Event listeners for inputs
+  [titleInput, categoryInput, tagsInput, diffInput, textInput].forEach(el => {
+    el.addEventListener('input', () => {
+      updatePreview();
+      updateCharCounter();
+      scheduleAutoSave();
+    });
+  });
+
+  textInput.addEventListener('input', updateCharCounter);
+
+  // Quick actions
+  document.querySelectorAll('.quick-action').forEach(action => {
+    action.addEventListener('click', () => {
+      const template = action.getAttribute('data-template');
+      applyTemplate(template);
+    });
+  });
+
+  // Example cards
+  document.querySelectorAll('.example-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const example = card.getAttribute('data-example');
+      applyExample(example);
+    });
+  });
+
+  // Variable insertion
+  document.querySelectorAll('.variable-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const variable = item.getAttribute('data-variable');
+      insertVariable(variable);
+    });
+  });
+
+  // Variable list toggle
+  variableToggle.addEventListener('click', () => {
+    if (variableList.style.display === 'none') {
+      variableList.style.display = 'grid';
+      variableToggle.textContent = '▼';
+    } else {
+      variableList.style.display = 'none';
+      variableToggle.textContent = '▶';
+    }
+  });
+
+  // Main action buttons
+  document.getElementById('btn-save').addEventListener('click', () => {
+    savePrompt(false);
+  });
+
+  document.getElementById('btn-debug').addEventListener('click', () => {
+    if (savePrompt(false)) {
+      setTimeout(() => {
+        window.location.href = 'debugger.html';
+      }, 500);
+    }
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', clearForm);
+
+  // FAB save button
+  fabSave.addEventListener('click', () => {
+    savePrompt(false);
+  });
+
+  // Back button
+  document.getElementById('back-home').addEventListener('click', () => {
+    if (hasUnsavedChanges) {
+      if (confirm('You have unsaved changes. Are you sure you want to leave?')) {
+        window.location.href = 'index.html';
+      }
+    } else {
+      window.location.href = 'index.html';
+    }
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .quick-action, .example-card, .variable-item').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Warn before leaving with unsaved changes
+  window.addEventListener('beforeunload', (e) => {
+    if (hasUnsavedChanges) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // Initialize
+  loadFromVaultIfAny();
+  updatePreview();
+  updateCharCounter();
+</script>
+</body>
+</html>

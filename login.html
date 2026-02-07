@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Welcome/Splash Screen */
+    .welcome-screen {
+      padding: clamp(32px, 8vw, 48px) clamp(20px, 5vw, 28px) clamp(40px, 10vw, 56px);
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-section {
+      margin-bottom: clamp(32px, 8vw, 48px);
+    }
+
+    .logo-mark {
+      width: clamp(80px, 20vw, 100px);
+      height: clamp(80px, 20vw, 100px);
+      border-radius: 24px;
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto clamp(16px, 4vw, 20px);
+      box-shadow: 0 8px 24px rgba(255, 197, 41, 0.3);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .logo-mark span {
+      font-size: clamp(32px, 8vw, 40px);
+    }
+
+    .logo-text-main {
+      font-size: clamp(28px, 7vw, 36px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #111111 0%, #333333 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text-sub {
+      font-size: clamp(12px, 3vw, 14px);
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: rgba(0, 0, 0, 0.6);
+      font-weight: 700;
+    }
+
+    /* Welcome Card */
+    .welcome-card {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      border-radius: 28px 28px 0 0;
+      padding: clamp(24px, 6vw, 32px) clamp(20px, 5vw, 24px) clamp(32px, 8vw, 40px);
+      margin-top: clamp(32px, 8vw, 48px);
+      box-shadow: 0 8px 32px rgba(255, 197, 41, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .welcome-title {
+      font-size: clamp(24px, 6vw, 28px);
+      font-weight: 800;
+      margin-bottom: clamp(8px, 2vw, 12px);
+      color: #111111;
+    }
+
+    .welcome-text {
+      font-size: clamp(14px, 3.5vw, 16px);
+      opacity: 0.9;
+      margin-bottom: clamp(20px, 5vw, 24px);
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: clamp(12px, 3vw, 16px);
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      height: clamp(48px, 12vw, 56px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.9);
+      color: #111111;
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-outline:active {
+      background: #ffffff;
+      transform: scale(0.98);
+    }
+
+    /* Auth Screen */
+    .auth-screen {
+      display: none;
+      animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .auth-title-section {
+      flex: 1;
+      text-align: center;
+    }
+
+    .auth-label {
+      font-size: clamp(12px, 3vw, 14px);
+      opacity: 0.8;
+      margin-bottom: 2px;
+    }
+
+    .auth-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+    }
+
+    /* Auth Form */
+    .auth-form {
+      padding: clamp(24px, 6vw, 32px) clamp(16px, 4vw, 24px) clamp(32px, 8vw, 40px);
+    }
+
+    .auth-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      margin-bottom: clamp(20px, 5vw, 24px);
+    }
+
+    .form-subtitle {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #666666;
+      margin-bottom: clamp(20px, 5vw, 24px);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .form-field {
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .form-label {
+      display: block;
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .form-input {
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid #F4F4F4;
+      background: #FFFFFF;
+      padding: clamp(14px, 3.5vw, 16px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      border-color: #FFC529;
+      box-shadow: 0 0 0 3px rgba(255, 197, 41, 0.1);
+    }
+
+    .form-extra {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(12px, 3vw, 14px);
+      color: #777777;
+      margin-bottom: clamp(20px, 5vw, 24px);
+    }
+
+    .toggle-mode {
+      color: #111111;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .toggle-mode:active {
+      color: #FFC529;
+    }
+
+    .btn-full {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      height: clamp(52px, 13vw, 60px);
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-full:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    .btn-full:disabled {
+      background: #CCCCCC;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Social Login */
+    .social-section {
+      text-align: center;
+    }
+
+    .social-divider {
+      display: flex;
+      align-items: center;
+      margin: clamp(24px, 6vw, 32px) 0;
+      color: #777777;
+      font-size: clamp(12px, 3vw, 14px);
+    }
+
+    .social-divider::before,
+    .social-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #F4F4F4;
+    }
+
+    .social-divider span {
+      padding: 0 12px;
+    }
+
+    .social-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-social {
+      width: 100%;
+      border: 2px solid #F4F4F4;
+      border-radius: 16px;
+      background: #FFFFFF;
+      padding: clamp(14px, 3.5vw, 16px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .btn-social:active {
+      background: #F8F9FA;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .social-icon {
+      font-size: clamp(18px, 4.5vw, 20px);
+      width: 24px;
+      text-align: center;
+    }
+
+    /* Demo Notice */
+    .demo-notice {
+      background: #FFF7DF;
+      border-radius: 16px;
+      padding: clamp(16px, 4vw, 20px);
+      margin-top: clamp(20px, 5vw, 24px);
+      text-align: center;
+      border: 2px solid rgba(255, 197, 41, 0.3);
+    }
+
+    .demo-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .demo-text {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    /* Loading States */
+    .btn-loading {
+      position: relative;
+      color: transparent;
+    }
+
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Error States */
+    .error-message {
+      display: none;
+      background: #FF4D4F;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Success States */
+    .success-message {
+      display: none;
+      background: #52C41A;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 380px) {
+      .btn-row {
+        flex-direction: column;
+      }
+      
+      .welcome-card {
+        border-radius: 20px;
+      }
+    }
+
+    /* Enhanced focus states for accessibility */
+    .form-input:focus-visible,
+    .btn:focus-visible,
+    .btn-social:focus-visible {
+      outline: 2px solid #FFC529;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Welcome/Splash Screen -->
+  <div class="welcome-screen" id="welcome-view">
+    <div class="logo-section">
+      <div class="logo-mark">
+        <span>💡</span>
+      </div>
+      <div class="logo-text-main">PromptVault</div>
+      <div class="logo-text-sub">PROMPT · STUDIO</div>
+    </div>
+
+    <div class="welcome-card">
+      <h2 class="welcome-title">Welcome</h2>
+      <p class="welcome-text">
+        Learn, practice, and store your best AI prompts.
+        Build workflows, debug prompts, and simulate answers – all in one place.
+        Your data stays private and secure on your device.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="go-signin">
+          <span>🔐</span>
+          <span>Sign In</span>
+        </button>
+        <button class="btn btn-outline" id="go-signup">
+          <span>✨</span>
+          <span>Sign Up</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Demo Notice -->
+    <div class="demo-notice">
+      <div class="demo-title">
+        <span>🎯</span>
+        <span>Local Demo</span>
+      </div>
+      <div class="demo-text">
+        This is a local demo - all data is stored in your browser. No account required to try it out!
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Screen -->
+  <div class="auth-screen" id="auth-view">
+    <div class="auth-header">
+      <div class="back-button" id="back-to-welcome">←</div>
+      <div class="auth-title-section">
+        <div class="auth-label" id="auth-label">Register</div>
+        <div class="auth-title" id="auth-title">Sign Up</div>
+      </div>
+      <div style="width: 44px;"></div> <!-- Spacer for balance -->
+    </div>
+
+    <div class="auth-form">
+      <!-- Error Message -->
+      <div class="error-message" id="error-message">
+        Please fill in all required fields
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" id="success-message">
+        Welcome! Redirecting...
+      </div>
+
+      <div class="auth-card">
+        <p class="form-subtitle" id="auth-subtitle">
+          Create your PromptVault account to save prompts, pipelines, and learning progress.
+        </p>
+
+        <div class="form-field" id="name-field">
+          <label for="auth-name" class="form-label">Full Name</label>
+          <input type="text" id="auth-name" class="form-input" placeholder="Enter your full name">
+        </div>
+
+        <div class="form-field">
+          <label for="auth-email" class="form-label">Email Address</label>
+          <input type="email" id="auth-email" class="form-input" placeholder="you@example.com">
+        </div>
+
+        <div class="form-field">
+          <label for="auth-pass" class="form-label">Password</label>
+          <input type="password" id="auth-pass" class="form-input" placeholder="Create a secure password">
+        </div>
+
+        <div class="form-extra">
+          <span class="toggle-mode" id="toggle-mode">
+            Already have an account? Sign in
+          </span>
+        </div>
+
+        <button class="btn-full" id="auth-submit">
+          <span>🚀</span>
+          <span>Sign Up</span>
+        </button>
+      </div>
+
+      <!-- Social Login -->
+      <div class="social-section">
+        <div class="social-divider">
+          <span>Or continue with</span>
+        </div>
+        <div class="social-buttons">
+          <button class="btn-social">
+            <span class="social-icon">🔵</span>
+            <span>Continue with Google</span>
+          </button>
+          <button class="btn-social">
+            <span class="social-icon">🔵</span>
+            <span>Continue with GitHub</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Demo Quick Access -->
+      <div class="demo-notice">
+        <div class="demo-title">
+          <span>⚡</span>
+          <span>Quick Access</span>
+        </div>
+        <div class="demo-text">
+          Just want to explore? Use demo@promptvault.com / demo123 to sign in instantly.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  // DOM elements
+  const welcomeView = document.getElementById('welcome-view');
+  const authView = document.getElementById('auth-view');
+  const errorMessage = document.getElementById('error-message');
+  const successMessage = document.getElementById('success-message');
+
+  // Navigation elements
+  const goSigninBtn = document.getElementById('go-signin');
+  const goSignupBtn = document.getElementById('go-signup');
+  const backBtn = document.getElementById('back-to-welcome');
+  const toggleModeSpan = document.getElementById('toggle-mode');
+  const submitBtn = document.getElementById('auth-submit');
+
+  // Form elements
+  const labelEl = document.getElementById('auth-label');
+  const titleEl = document.getElementById('auth-title');
+  const subtitleEl = document.getElementById('auth-subtitle');
+  const nameField = document.getElementById('name-field');
+  const nameInput = document.getElementById('auth-name');
+  const emailInput = document.getElementById('auth-email');
+  const passInput = document.getElementById('auth-pass');
+
+  // App state
+  let mode = 'signup'; // 'signup' or 'signin'
+  let isLoading = false;
+
+  // Demo credentials for quick access
+  const demoCredentials = {
+    email: 'demo@promptvault.com',
+    password: 'demo123',
+    name: 'Demo User'
+  };
+
+  // Update auth UI based on mode
+  function updateAuthUI() {
+    if (mode === 'signup') {
+      labelEl.textContent = 'Register';
+      titleEl.textContent = 'Sign Up';
+      subtitleEl.textContent = 'Create your PromptVault account to save prompts, pipelines, and learning progress.';
+      nameField.style.display = 'block';
+      submitBtn.innerHTML = '<span>🚀</span><span>Sign Up</span>';
+      toggleModeSpan.textContent = 'Already have an account? Sign in';
+    } else {
+      labelEl.textContent = 'Welcome back';
+      titleEl.textContent = 'Sign In';
+      subtitleEl.textContent = 'Sign in to access your saved prompts, tutor progress, and workflows.';
+      nameField.style.display = 'none';
+      submitBtn.innerHTML = '<span>🔐</span><span>Sign In</span>';
+      toggleModeSpan.textContent = 'New here? Create an account';
+    }
+    
+    // Clear any existing messages
+    hideMessages();
+  }
+
+  // Show auth view with specific mode
+  function showAuthView(targetMode) {
+    mode = targetMode;
+    updateAuthUI();
+    welcomeView.style.display = 'none';
+    authView.style.display = 'block';
+    
+    // Pre-fill demo credentials for signin
+    if (mode === 'signin') {
+      emailInput.value = demoCredentials.email;
+      passInput.value = demoCredentials.password;
+    } else {
+      // Clear inputs for signup
+      emailInput.value = '';
+      passInput.value = '';
+      nameInput.value = '';
+    }
+  }
+
+  // Show error message
+  function showError(message) {
+    errorMessage.textContent = message;
+    errorMessage.style.display = 'block';
+    successMessage.style.display = 'none';
+  }
+
+  // Show success message
+  function showSuccess(message) {
+    successMessage.textContent = message;
+    successMessage.style.display = 'block';
+    errorMessage.style.display = 'none';
+  }
+
+  // Hide all messages
+  function hideMessages() {
+    errorMessage.style.display = 'none';
+    successMessage.style.display = 'none';
+  }
+
+  // Set loading state
+  function setLoading(loading) {
+    isLoading = loading;
+    
+    if (loading) {
+      submitBtn.disabled = true;
+      submitBtn.classList.add('btn-loading');
+      submitBtn.setAttribute('data-original-text', submitBtn.innerHTML);
+      submitBtn.innerHTML = '<span>⏳</span><span>Please wait...</span>';
+    } else {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('btn-loading');
+      submitBtn.innerHTML = submitBtn.getAttribute('data-original-text') || submitBtn.innerHTML;
+    }
+  }
+
+  // Validate form inputs
+  function validateForm() {
+    const email = emailInput.value.trim();
+    const password = passInput.value.trim();
+    const name = nameInput.value.trim();
+
+    if (!email || !password) {
+      showError('Please fill in all required fields');
+      return false;
+    }
+
+    if (mode === 'signup' && !name) {
+      showError('Please enter your full name');
+      return false;
+    }
+
+    if (password.length < 6) {
+      showError('Password must be at least 6 characters long');
+      return false;
+    }
+
+    if (mode === 'signup' && !isValidEmail(email)) {
+      showError('Please enter a valid email address');
+      return false;
+    }
+
+    hideMessages();
+    return true;
+  }
+
+  // Simple email validation
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  // Handle form submission
+  function handleAuthSubmit() {
+    if (isLoading) return;
+    
+    if (!validateForm()) return;
+    
+    setLoading(true);
+    
+    const email = emailInput.value.trim();
+    const password = passInput.value.trim();
+    const name = nameInput.value.trim() || demoCredentials.name;
+
+    // Simulate API call delay
+    setTimeout(() => {
+      // For demo purposes, auto-create account or sign in
+      const user = { 
+        name: name, 
+        email: email,
+        createdAt: new Date().toISOString(),
+        isDemo: email === demoCredentials.email
+      };
+      
+      saveUser(user);
+      
+      setLoading(false);
+      showSuccess(`Welcome${mode === 'signup' ? ' to PromptVault' : ' back'}, ${user.name.split(' ')[0]}!`);
+      
+      // Redirect to home after success message
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+      
+    }, 1500);
+  }
+
+  // Quick demo access
+  function quickDemoAccess() {
+    emailInput.value = demoCredentials.email;
+    passInput.value = demoCredentials.password;
+    handleAuthSubmit();
+  }
+
+  // Event listeners
+  goSigninBtn.addEventListener('click', () => showAuthView('signin'));
+  goSignupBtn.addEventListener('click', () => showAuthView('signup'));
+
+  backBtn.addEventListener('click', () => {
+    authView.style.display = 'none';
+    welcomeView.style.display = 'block';
+    hideMessages();
+  });
+
+  toggleModeSpan.addEventListener('click', () => {
+    mode = mode === 'signup' ? 'signin' : 'signup';
+    updateAuthUI();
+    
+    // Pre-fill demo for signin, clear for signup
+    if (mode === 'signin') {
+      emailInput.value = demoCredentials.email;
+      passInput.value = demoCredentials.password;
+    } else {
+      emailInput.value = '';
+      passInput.value = '';
+      nameInput.value = '';
+    }
+  });
+
+  submitBtn.addEventListener('click', handleAuthSubmit);
+
+  // Enter key support
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && authView.style.display !== 'none') {
+      handleAuthSubmit();
+    }
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .toggle-mode, .btn-social').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Auto-focus email input when auth view is shown
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
+        if (authView.style.display !== 'none') {
+          setTimeout(() => {
+            if (mode === 'signin' && emailInput.value === demoCredentials.email) {
+              passInput.focus();
+            } else {
+              (mode === 'signup' ? nameInput : emailInput).focus();
+            }
+          }, 300);
+        }
+      }
+    });
+  });
+
+  observer.observe(authView, { attributes: true, attributeFilter: ['style'] });
+
+  // If already logged in, redirect to home
+  const existingUser = getUser();
+  if (existingUser) {
+    window.location.href = 'index.html';
+  }
+
+  // Add quick demo access to social buttons (for demo purposes)
+  document.querySelectorAll('.btn-social').forEach(btn => {
+    btn.addEventListener('click', quickDemoAccess);
+  });
+</script>
+</body>
+</html>

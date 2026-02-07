@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Prompt Vault</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .vault-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .vault-title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      text-align: center;
+    }
+
+    .vault-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .vault-sub {
+      font-size: clamp(11px, 2.8vw, 13px);
+      opacity: 0.8;
+      font-weight: 500;
+    }
+
+    /* Search and filter section - Enhanced */
+    .vault-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+    }
+
+    .vault-search-row {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      align-items: center;
+    }
+
+    .search-container {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #666;
+      pointer-events: none;
+    }
+
+    .vault-search {
+      width: 100%;
+      border-radius: 999px;
+      border: none;
+      background: #FFFFFF;
+      padding: clamp(12px, 3vw, 14px) 14px clamp(12px, 3vw, 14px) 42px;
+      font-size: clamp(13px, 3.2vw, 15px);
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .vault-search:focus {
+      border-color: #FFC529;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.15);
+      background: #FFFFFF;
+    }
+
+    .vault-toggle {
+      display: flex;
+      border-radius: 999px;
+      background: #F4F4F4;
+      padding: 3px;
+      font-size: clamp(10px, 2.5vw, 12px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .vault-toggle button {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      padding: clamp(8px, 2vw, 10px) clamp(10px, 2.5vw, 14px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .vault-toggle button.active {
+      background: #111111;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Enhanced filter bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      background: #FFFFFF;
+      border: 1px solid #E8E8E8;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-chip.active {
+      background: #FFC529;
+      border-color: #FFC529;
+      color: #111;
+    }
+
+    .filter-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Stats overview */
+    .stats-overview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Prompt cards list - Enhanced with images */
+    .vault-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: clamp(12px, 3vw, 16px);
+    }
+
+    @media (max-width: 640px) {
+      .vault-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prompt-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prompt-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.7s;
+    }
+
+    .prompt-card:hover, .prompt-card:active {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .prompt-card:hover::before {
+      left: 100%;
+    }
+
+    .prompt-card.featured {
+      border: 2px solid #FFC529;
+      background: linear-gradient(135deg, #FFF7DF 0%, #FFFFFF 100%);
+    }
+
+    .prompt-image {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prompt-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .prompt-card:hover .prompt-image img {
+      transform: scale(1.05);
+    }
+
+    .prompt-image .fallback-svg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prompt-image .fallback-svg svg {
+      width: 80px;
+      height: 80px;
+      opacity: 0.7;
+    }
+
+    .prompt-content {
+      padding: clamp(16px, 4vw, 20px);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prompt-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: clamp(8px, 2vw, 12px);
+      gap: 12px;
+    }
+
+    .prompt-title {
+      font-size: clamp(15px, 3.8vw, 18px);
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .prompt-category {
+      font-size: clamp(10px, 2.5vw, 12px);
+      padding: clamp(4px, 1.5vw, 6px) clamp(8px, 2vw, 12px);
+      border-radius: 999px;
+      background: #FFF7DF;
+      color: #444444;
+      font-weight: 700;
+      border: 1px solid rgba(255, 197, 41, 0.3);
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .prompt-meta {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .prompt-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .prompt-desc {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      margin-bottom: clamp(8px, 2vw, 12px);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .prompt-tags {
+      font-size: clamp(10px, 2.5vw, 12px);
+      color: #777777;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: #F4F4F4;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: clamp(6px, 1.5vw, 8px);
+    }
+
+    .prompt-actions button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      height: clamp(36px, 8vw, 40px);
+      font-size: clamp(11px, 2.8vw, 13px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: #F4F4F4;
+      color: #111111;
+    }
+
+    .btn-ghost:active {
+      background: #E8E8E8;
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    .btn-success {
+      background: #10B981;
+      color: #ffffff;
+    }
+
+    .btn-success:active {
+      background: #059669;
+      transform: scale(0.98);
+    }
+
+    /* Quick actions FAB */
+    .quick-actions {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .fab {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #111111;
+      color: white;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .fab:hover, .fab:active {
+      transform: scale(1.1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .fab-primary {
+      background: #FFC529;
+      color: #111;
+    }
+
+    .fab-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transform: scale(0);
+      transform-origin: bottom right;
+      transition: transform 0.3s ease;
+    }
+
+    .fab-actions.open {
+      transform: scale(1);
+    }
+
+    .fab-small {
+      width: 44px;
+      height: 44px;
+      font-size: 16px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      margin-top: clamp(40px, 10vw, 60px);
+      text-align: center;
+      padding: clamp(20px, 5vw, 40px) clamp(16px, 4vw, 24px);
+    }
+
+    .empty-icon {
+      font-size: clamp(48px, 12vw, 64px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      opacity: 0.5;
+    }
+
+    .empty-title {
+      font-size: clamp(16px, 4vw, 20px);
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #333333;
+    }
+
+    .empty-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      margin-bottom: clamp(20px, 5vw, 24px);
+      line-height: 1.4;
+    }
+
+    .empty-action {
+      background: #111111;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: clamp(12px, 3vw, 14px) clamp(20px, 5vw, 24px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .empty-action:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #F4F4F4 25%, #E8E8E8 50%, #F4F4F4 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-title {
+      height: 20px;
+      width: 70%;
+      margin-bottom: 12px;
+    }
+
+    .skeleton-desc {
+      height: 14px;
+      width: 90%;
+      margin-bottom: 8px;
+    }
+
+    .skeleton-tags {
+      height: 12px;
+      width: 60%;
+      margin-bottom: 16px;
+    }
+
+    .skeleton-button {
+      height: 36px;
+      width: 100%;
+      border-radius: 999px;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Advanced filter modal */
+    .filter-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .filter-content {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .filter-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .filter-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .filter-section {
+      margin-bottom: 20px;
+    }
+
+    .filter-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #333;
+    }
+
+    .filter-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-option {
+      background: #F4F4F4;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-option.active {
+      background: #FFC529;
+      color: #111;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .filter-actions button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-reset {
+      background: #F4F4F4;
+      color: #111;
+    }
+
+    .filter-apply {
+      background: #111;
+      color: white;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .pagination button {
+      background: #FFFFFF;
+      border: 1px solid #E8E8E8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pagination button.active {
+      background: #FFC529;
+      border-color: #FFC529;
+      color: #111;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 247, 223, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #FFC529;
+      border-top: 4px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="vault-header">
+    <div class="back-button" id="back-home">←</div>
+    <div class="vault-title-block">
+      <div class="vault-title">Prompt Vault</div>
+      <div class="vault-sub" id="vault-mode-label">Loading prompts...</div>
+    </div>
+    <div style="width: 44px;"></div> <!-- Spacer for balance -->
+  </div>
+
+  <div class="vault-body">
+    <!-- Stats Overview -->
+    <div class="stats-overview">
+      <div class="stat-card">
+        <div class="stat-value" id="total-prompts">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="saved-prompts">0</div>
+        <div class="stat-label">Saved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="categories-count">0</div>
+        <div class="stat-label">Categories</div>
+      </div>
+    </div>
+
+    <!-- Enhanced Search and Filter -->
+    <div class="vault-search-row">
+      <div class="search-container">
+        <div class="search-icon">🔍</div>
+        <input type="text" id="vault-search" class="vault-search" placeholder="Search prompts...">
+      </div>
+      <div class="vault-toggle">
+        <button id="toggle-all" class="active">All</button>
+        <button id="toggle-my">My Saved</button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <button class="filter-chip active" data-category="all">All</button>
+      <button class="filter-chip" data-category="Marketing">Marketing</button>
+      <button class="filter-chip" data-category="Coding">Coding</button>
+      <button class="filter-chip" data-category="Content">Content</button>
+      <button class="filter-chip" data-category="Business">Business</button>
+      <button class="filter-chip" data-category="Creative">Creative</button>
+      <button class="filter-chip" data-category="Education">Education</button>
+      <button class="filter-chip" id="advanced-filter-btn">More Filters</button>
+    </div>
+
+    <!-- Prompt Cards List -->
+    <div class="vault-list" id="vault-list">
+      <!-- Loading skeletons will be shown initially -->
+      <div class="prompt-card">
+        <div class="prompt-image skeleton"></div>
+        <div class="prompt-content">
+          <div class="skeleton-title skeleton"></div>
+          <div class="skeleton-desc skeleton"></div>
+          <div class="skeleton-desc skeleton" style="width: 80%"></div>
+          <div class="skeleton-tags skeleton"></div>
+          <div class="skeleton-button skeleton"></div>
+        </div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-image skeleton"></div>
+        <div class="prompt-content">
+          <div class="skeleton-title skeleton"></div>
+          <div class="skeleton-desc skeleton"></div>
+          <div class="skeleton-desc skeleton" style="width: 80%"></div>
+          <div class="skeleton-tags skeleton"></div>
+          <div class="skeleton-button skeleton"></div>
+        </div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-image skeleton"></div>
+        <div class="prompt-content">
+          <div class="skeleton-title skeleton"></div>
+          <div class="skeleton-desc skeleton"></div>
+          <div class="skeleton-desc skeleton" style="width: 80%"></div>
+          <div class="skeleton-tags skeleton"></div>
+          <div class="skeleton-button skeleton"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination">
+      <!-- Pagination buttons will be inserted here by JavaScript -->
+    </div>
+
+    <div class="empty-state" id="vault-empty" style="display:none;">
+      <div class="empty-icon">📝</div>
+      <div class="empty-title">No prompts found</div>
+      <div class="empty-text">Try a different search or create your first prompt in the Prompt Lab.</div>
+      <button class="empty-action" onclick="window.location.href='lab.html'">
+        Create First Prompt
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Actions FAB -->
+  <div class="quick-actions">
+    <div class="fab-actions" id="fab-actions">
+      <button class="fab fab-small" id="import-prompt" title="Import prompt">📥</button>
+      <button class="fab fab-small" id="export-all" title="Export all">📤</button>
+      <button class="fab fab-small" id="random-prompt" title="Random prompt">🎲</button>
+    </div>
+    <button class="fab fab-primary" id="main-fab">+</button>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay" style="display: none;">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading prompts from JSON...</div>
+  </div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  // Protect page
+  requireAuth();
+
+  const STORAGE_PROMPTS = 'promptvault_prompts';
+  const STORAGE_MY = 'promptvault_my_prompts';
+  const STORAGE_USAGE = 'promptvault_usage_stats';
+  const STORAGE_NEXT_ID = 'promptvault_next_id';
+
+  // Enhanced image service with fallbacks
+  const IMAGE_SERVICES = [
+    // Pexels API (primary)
+    {
+      name: 'pexels',
+      url: (id, category) => `https://images.pexels.com/photos/${getPexelsImageId(id, category)}/pexels-photo-${getPexelsImageId(id, category)}.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop`,
+      fallback: true
+    },
+    // Unsplash API (fallback)
+    {
+      name: 'unsplash',
+      url: (id, category) => `https://images.unsplash.com/photo-${getUnsplashImageId(id, category)}?w=400&h=300&fit=crop&auto=format`,
+      fallback: true
+    }
+  ];
+
+  // Pexels image IDs by category
+  const PEXELS_IMAGES = {
+    'Marketing': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'Coding': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'Content': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'Business': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'Creative': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'Education': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'Productivity': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0'],
+    'default': ['1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0', '1556740742-93f8-1084-6b7b-7a1642a6d8a0']
+  };
+
+  // Unsplash image IDs by category
+  const UNSPLASH_IMAGES = {
+    'Marketing': ['1611224923853-0268d36845c1', '1559028012-481c02fa0c5a', '1555949963-aa79dcee981c'],
+    'Coding': ['1515879218367-8466d9aaa4f5', '1507003211169-0a1dd7228f2d', '1486312338219-ce68d2c6f44d'],
+    'Content': ['1545235617-9465d2a55698', '1559028012-481c02fa0c5a', '1518709268805-4e9042af2176'],
+    'Business': ['1542744173-8e7e0c9023e5', '1551288049-bebda4e38f71', '1559028012-481c02fa0c5a'],
+    'Creative': ['1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a'],
+    'Education': ['1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a'],
+    'Productivity': ['1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a'],
+    'default': ['1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a', '1559028012-481c02fa0c5a']
+  };
+
+  // Get Pexels image ID based on prompt id and category
+  function getPexelsImageId(promptId, category) {
+    const categoryImages = PEXELS_IMAGES[category] || PEXELS_IMAGES.default;
+    const index = promptId % categoryImages.length;
+    return categoryImages[index];
+  }
+
+  // Get Unsplash image ID based on prompt id and category
+  function getUnsplashImageId(promptId, category) {
+    const categoryImages = UNSPLASH_IMAGES[category] || UNSPLASH_IMAGES.default;
+    const index = promptId % categoryImages.length;
+    return categoryImages[index];
+  }
+
+  // Generate SVG fallback based on category
+  function generateSVGFallback(category) {
+    const colors = {
+      'Marketing': '#FF6B6B',
+      'Coding': '#4ECDC4',
+      'Content': '#45B7D1',
+      'Business': '#96CEB4',
+      'Creative': '#FFEAA7',
+      'Education': '#DDA0DD',
+      'Productivity': '#98D8C8',
+      'default': '#FFC529'
+    };
+    
+    const color = colors[category] || colors.default;
+    const icon = getCategoryIcon(category);
+    
+    return `
+      <svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100%" height="100%" fill="${color}"/>
+        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="48" fill="white">
+          ${icon}
+        </text>
+        <text x="50%" y="80%" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white" font-weight="bold">
+          ${category}
+        </text>
+      </svg>
+    `;
+  }
+
+  // Get icon for category
+  function getCategoryIcon(category) {
+    const icons = {
+      'Marketing': '📊',
+      'Coding': '💻',
+      'Content': '📝',
+      'Business': '💼',
+      'Creative': '🎨',
+      'Education': '📚',
+      'Productivity': '⚡',
+      'default': '💡'
+    };
+    return icons[category] || icons.default;
+  }
+
+  // Convert SVG string to data URL
+  function svgToDataURL(svg) {
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  }
+
+  // Get image URL with fallback system
+  function getImageURL(prompt) {
+    // If prompt already has an image, use it
+    if (prompt.image) return prompt.image;
+    
+    // Otherwise, generate based on category and id
+    const category = prompt.category || 'default';
+    
+    // Try Pexels first, then Unsplash as fallback
+    const pexelsURL = IMAGE_SERVICES[0].url(prompt.id, category);
+    return pexelsURL;
+  }
+
+  function getArray(key) {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+
+  function saveArray(key, arr) {
+    localStorage.setItem(key, JSON.stringify(arr));
+  }
+
+  function getUsageStats() {
+    const raw = localStorage.getItem(STORAGE_USAGE);
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+
+  function saveUsageStats(stats) {
+    localStorage.setItem(STORAGE_USAGE, JSON.stringify(stats));
+  }
+
+  // Get next available ID
+  function getNextId() {
+    let nextId = parseInt(localStorage.getItem(STORAGE_NEXT_ID)) || 101; // Start from 101 since JSON has 1-100
+    localStorage.setItem(STORAGE_NEXT_ID, (nextId + 1).toString());
+    return nextId;
+  }
+
+  // Track prompt usage
+  function trackPromptUsage(promptId) {
+    const stats = getUsageStats();
+    if (!stats[promptId]) {
+      stats[promptId] = {
+        views: 0,
+        copies: 0,
+        uses: 0,
+        lastUsed: null
+      };
+    }
+    stats[promptId].views++;
+    stats[promptId].lastUsed = new Date().toISOString();
+    saveUsageStats(stats);
+    return stats[promptId];
+  }
+
+  // Load prompts from JSON file - MODIFIED to always load from JSON first
+  async function loadPromptsFromJSON() {
+    try {
+      showLoading(true);
+      const response = await fetch('prompts.json');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const prompts = await response.json();
+      
+      if (!Array.isArray(prompts)) {
+        throw new Error('Invalid JSON format: Expected an array of prompts');
+      }
+      
+      // Process prompts - ensure they have all required fields
+      const processedPrompts = prompts.map(prompt => {
+        // Create a copy to avoid modifying the original
+        const processed = { ...prompt };
+        
+        // Ensure all required fields are present
+        processed.id = processed.id || getNextId();
+        processed.title = processed.title || 'Untitled Prompt';
+        processed.description = processed.description || 'No description available';
+        processed.category = processed.category || 'General';
+        processed.tags = processed.tags || [];
+        processed.difficulty = processed.difficulty || 'Beginner';
+        processed.rating = processed.rating || '4.5';
+        processed.usage = processed.usage || 0;
+        processed.featured = processed.featured || false;
+        processed.author = processed.author || 'Community';
+        processed.createdAt = processed.createdAt || new Date().toISOString().split('T')[0];
+        processed.image = processed.image || getImageURL(processed);
+        
+        return processed;
+      });
+      
+      showLoading(false);
+      return processedPrompts;
+    } catch (error) {
+      console.error('Error loading prompts from JSON:', error);
+      showLoading(false);
+      showToast('Failed to load prompts from JSON file. Using sample prompts instead.');
+      return generateSamplePrompts();
+    }
+  }
+
+  // Show/hide loading overlay
+  function showLoading(show) {
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) {
+      overlay.style.display = show ? 'flex' : 'none';
+    }
+  }
+
+  // Generate sample prompts if JSON fails
+  function generateSamplePrompts() {
+    return [
+      {
+        id: 1,
+        title: "SEO Meta Description Generator",
+        description: "Create compelling meta descriptions for web pages that include primary keywords, a clear value proposition, and a call-to-action while staying under 160 characters.",
+        category: "Marketing",
+        tags: ["seo", "metadata", "copywriting"],
+        difficulty: "Intermediate",
+        rating: "4.7",
+        usage: 45,
+        author: "SEOExpert",
+        featured: true,
+        image: getImageURL({id: 1, category: "Marketing"})
+      },
+      {
+        id: 2,
+        title: "React Component Generator",
+        description: "Generate a complete React functional component with PropTypes, proper state management, event handlers, and best practices for reusability and performance.",
+        category: "Coding",
+        tags: ["react", "javascript", "components"],
+        difficulty: "Intermediate",
+        rating: "4.8",
+        usage: 52,
+        author: "ReactDev",
+        image: getImageURL({id: 2, category: "Coding"})
+      },
+      {
+        id: 3,
+        title: "Blog Post Outline Generator",
+        description: "Create comprehensive blog post outlines with engaging introductions, logical section flow, supporting evidence, practical examples, and strong conclusions.",
+        category: "Content",
+        tags: ["blog", "writing", "outline"],
+        difficulty: "Beginner",
+        rating: "4.5",
+        usage: 58,
+        author: "ContentWriter",
+        image: getImageURL({id: 3, category: "Content"})
+      }
+    ];
+  }
+
+  // Load prompts - MODIFIED to always load from JSON first, then merge with user-added prompts
+  async function loadPrompts() {
+    // Always load from JSON first
+    let prompts = await loadPromptsFromJSON();
+    
+    // Only then check for user-added prompts in localStorage and merge them
+    const userAddedPrompts = getArray(STORAGE_PROMPTS);
+    if (userAddedPrompts.length > 0) {
+      prompts = [...prompts, ...userAddedPrompts];
+    }
+    
+    return prompts;
+  }
+
+  // Import prompts from JSON file
+  function importPrompts() {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.json';
+    fileInput.style.display = 'none';
+    
+    fileInput.addEventListener('change', async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const importedPrompts = JSON.parse(e.target.result);
+          if (!Array.isArray(importedPrompts)) {
+            throw new Error('Invalid format: JSON must contain an array of prompts');
+          }
+          
+          let importedCount = 0;
+          const existingPrompts = getArray(STORAGE_PROMPTS);
+          const existingIds = new Set(existingPrompts.map(p => p.id));
+          
+          importedPrompts.forEach(prompt => {
+            // Ensure prompt has required fields
+            if (!prompt.title || !prompt.description) {
+              console.warn('Skipping invalid prompt:', prompt);
+              return;
+            }
+            
+            // Assign new ID if not present or if ID already exists
+            if (!prompt.id || existingIds.has(prompt.id)) {
+              prompt.id = getNextId();
+            }
+            
+            // Set default values for missing fields
+            prompt.category = prompt.category || 'General';
+            prompt.tags = prompt.tags || [];
+            prompt.difficulty = prompt.difficulty || 'Beginner';
+            prompt.rating = prompt.rating || '4.5';
+            prompt.usage = prompt.usage || 0;
+            prompt.author = prompt.author || 'Imported';
+            prompt.createdAt = prompt.createdAt || new Date().toISOString().split('T')[0];
+            prompt.featured = prompt.featured || false;
+            
+            // Add image if not provided
+            if (!prompt.image) {
+              prompt.image = getImageURL(prompt);
+            }
+            
+            existingPrompts.push(prompt);
+            importedCount++;
+          });
+          
+          saveArray(STORAGE_PROMPTS, existingPrompts);
+          allPrompts = [...await loadPromptsFromJSON(), ...existingPrompts];
+          render();
+          showToast(`Successfully imported ${importedCount} prompts!`);
+          
+        } catch (error) {
+          console.error('Error importing prompts:', error);
+          showToast('Error importing prompts: ' + error.message);
+        }
+      };
+      
+      reader.readAsText(file);
+    });
+    
+    document.body.appendChild(fileInput);
+    fileInput.click();
+    document.body.removeChild(fileInput);
+  }
+
+  // Add a prompt manually
+  function addPromptManually(promptData) {
+    const prompts = getArray(STORAGE_PROMPTS);
+    
+    // Assign ID if not provided
+    if (!promptData.id) {
+      promptData.id = getNextId();
+    }
+    
+    // Set default values
+    promptData.category = promptData.category || 'General';
+    promptData.tags = promptData.tags || [];
+    promptData.difficulty = promptData.difficulty || 'Beginner';
+    promptData.rating = promptData.rating || '4.5';
+    promptData.usage = promptData.usage || 0;
+    promptData.author = promptData.author || 'User';
+    promptData.createdAt = promptData.createdAt || new Date().toISOString().split('T')[0];
+    promptData.featured = promptData.featured || false;
+    
+    // Add image if not provided
+    if (!promptData.image) {
+      promptData.image = getImageURL(promptData);
+    }
+    
+    prompts.push(promptData);
+    saveArray(STORAGE_PROMPTS, prompts);
+    return promptData.id;
+  }
+
+  // Pagination variables
+  let currentPage = 1;
+  const promptsPerPage = 12;
+  let mode = 'all'; // 'all' or 'my'
+  let currentCategory = 'all';
+  let currentDifficulty = 'all';
+  let allPrompts = [];
+  let myPrompts = getArray(STORAGE_MY);
+  let usageStats = getUsageStats();
+
+  const listEl = document.getElementById('vault-list');
+  const emptyEl = document.getElementById('vault-empty');
+  const searchInput = document.getElementById('vault-search');
+  const labelEl = document.getElementById('vault-mode-label');
+  const totalPromptsEl = document.getElementById('total-prompts');
+  const savedPromptsEl = document.getElementById('saved-prompts');
+  const categoriesCountEl = document.getElementById('categories-count');
+  const paginationEl = document.getElementById('pagination');
+
+  function updateStats() {
+    const source = mode === 'all' ? allPrompts : myPrompts;
+    const categories = [...new Set(source.map(p => p.category))];
+    
+    totalPromptsEl.textContent = source.length;
+    savedPromptsEl.textContent = myPrompts.length;
+    categoriesCountEl.textContent = categories.length;
+  }
+
+  function isSaved(id) {
+    return myPrompts.some(p => p.id === id);
+  }
+
+  function toggleSave(prompt) {
+    if (isSaved(prompt.id)) {
+      myPrompts = myPrompts.filter(p => p.id !== prompt.id);
+      showToast('Removed from My Prompts');
+    } else {
+      myPrompts.push(prompt);
+      showToast('Saved to My Prompts');
+    }
+    saveArray(STORAGE_MY, myPrompts);
+    updateStats();
+    render();
+  }
+
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  function getCurrentPrompts() {
+    const term = searchInput.value.trim().toLowerCase();
+    const source = mode === 'all' ? allPrompts : myPrompts;
+
+    return source.filter(p => {
+      // Search filter
+      const text = (p.title + ' ' + p.category + ' ' + p.description + ' ' + (p.tags || []).join(' ')).toLowerCase();
+      const searchMatch = text.includes(term);
+      
+      // Category filter
+      const categoryMatch = currentCategory === 'all' || p.category === currentCategory;
+      
+      // Difficulty filter
+      const difficultyMatch = currentDifficulty === 'all' || p.difficulty === currentDifficulty;
+      
+      return searchMatch && categoryMatch && difficultyMatch;
+    });
+  }
+
+  function renderPagination(totalPages) {
+    paginationEl.innerHTML = '';
+    
+    if (totalPages <= 1) return;
+    
+    // Previous button
+    const prevButton = document.createElement('button');
+    prevButton.innerHTML = '←';
+    prevButton.disabled = currentPage === 1;
+    prevButton.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+      }
+    });
+    paginationEl.appendChild(prevButton);
+    
+    // Page buttons
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, startPage + 4);
+    
+    for (let i = startPage; i <= endPage; i++) {
+      const pageButton = document.createElement('button');
+      pageButton.textContent = i;
+      pageButton.classList.toggle('active', i === currentPage);
+      pageButton.addEventListener('click', () => {
+        currentPage = i;
+        render();
+      });
+      paginationEl.appendChild(pageButton);
+    }
+    
+    // Next button
+    const nextButton = document.createElement('button');
+    nextButton.innerHTML = '→';
+    nextButton.disabled = currentPage === totalPages;
+    nextButton.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        render();
+      }
+    });
+    paginationEl.appendChild(nextButton);
+  }
+
+  function render() {
+    const filteredPrompts = getCurrentPrompts();
+    const totalPages = Math.ceil(filteredPrompts.length / promptsPerPage);
+    
+    // Adjust current page if it's beyond the total pages
+    if (currentPage > totalPages && totalPages > 0) {
+      currentPage = totalPages;
+    } else if (totalPages === 0) {
+      currentPage = 1;
+    }
+    
+    const startIndex = (currentPage - 1) * promptsPerPage;
+    const endIndex = startIndex + promptsPerPage;
+    const currentPrompts = filteredPrompts.slice(startIndex, endIndex);
+    
+    listEl.innerHTML = '';
+    labelEl.textContent = mode === 'all' ? `${filteredPrompts.length} prompts` : `${filteredPrompts.length} saved prompts`;
+
+    if (currentPrompts.length === 0) {
+      emptyEl.style.display = 'block';
+      paginationEl.innerHTML = '';
+      return;
+    }
+    
+    emptyEl.style.display = 'none';
+
+    currentPrompts.forEach(p => {
+      const stats = usageStats[p.id] || { views: 0, copies: 0, uses: 0 };
+      const card = document.createElement('div');
+      card.className = `prompt-card ${p.featured ? 'featured' : ''}`;
+
+      // Generate SVG fallback
+      const svgFallback = svgToDataURL(generateSVGFallback(p.category));
+      
+      card.innerHTML = `
+        <div class="prompt-image">
+          <img src="${p.image}" alt="${p.title}" 
+               onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="fallback-svg" style="display:none;">
+            ${generateSVGFallback(p.category)}
+          </div>
+        </div>
+        <div class="prompt-content">
+          <div class="prompt-top-row">
+            <div class="prompt-title">${p.title}</div>
+            <div class="prompt-category">${p.category}</div>
+          </div>
+          <div class="prompt-meta">
+            <div class="prompt-meta-item">
+              <span>⭐</span>
+              <span>${p.rating || '4.5'}</span>
+            </div>
+            <div class="prompt-meta-item">
+              <span>👁</span>
+              <span>${stats.views || 0}</span>
+            </div>
+            <div class="prompt-meta-item">
+              <span>📊</span>
+              <span>${p.difficulty}</span>
+            </div>
+            ${p.featured ? '<div class="prompt-meta-item"><span>🌟</span><span>Featured</span></div>' : ''}
+          </div>
+          <div class="prompt-desc">${p.description}</div>
+          <div class="prompt-tags">
+            ${(p.tags || []).map(tag => `<span class="tag">#${tag}</span>`).join('')}
+          </div>
+          <div class="prompt-actions">
+            <button class="btn-ghost btn-quick-use">
+              <span>⚡</span>
+              <span>Use</span>
+            </button>
+            <button class="btn-ghost btn-view">
+              <span>👁</span>
+              <span>View</span>
+            </button>
+            <button class="${isSaved(p.id) ? 'btn-success' : 'btn-ghost'} btn-save">
+              <span>${isSaved(p.id) ? '✓' : '➕'}</span>
+              <span>${isSaved(p.id) ? 'Saved' : 'Save'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Add ripple effects to buttons
+      const buttons = card.querySelectorAll('button');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', createRipple);
+      });
+
+      card.querySelector('.btn-save').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSave(p);
+      });
+      
+      card.querySelector('.btn-view').addEventListener('click', (e) => {
+        e.stopPropagation();
+        showPromptDetails(p);
+      });
+
+      card.querySelector('.btn-quick-use').addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickUsePrompt(p);
+      });
+
+      // Make entire card clickable for quick view
+      card.addEventListener('click', () => {
+        showPromptDetails(p);
+      });
+
+      listEl.appendChild(card);
+    });
+    
+    renderPagination(totalPages);
+    updateStats();
+  }
+
+  function quickUsePrompt(prompt) {
+    // Track usage
+    const stats = usageStats[prompt.id] || { views: 0, copies: 0, uses: 0 };
+    stats.uses++;
+    stats.lastUsed = new Date().toISOString();
+    usageStats[prompt.id] = stats;
+    saveUsageStats(usageStats);
+    
+    // Copy to clipboard and show toast
+    navigator.clipboard.writeText(prompt.description).then(() => {
+      showToast('Prompt copied to clipboard! Ready to use.');
+    });
+    
+    render();
+  }
+
+  function showPromptDetails(prompt) {
+    trackPromptUsage(prompt.id);
+    
+    const modal = document.createElement('div');
+    modal.className = 'filter-modal';
+    
+    // Generate SVG fallback for modal
+    const svgFallback = svgToDataURL(generateSVGFallback(prompt.category));
+    
+    modal.innerHTML = `
+      <div class="filter-content">
+        <div class="filter-header">
+          <div class="filter-title">${prompt.title}</div>
+          <button class="filter-close" onclick="this.closest('.filter-modal').remove()">×</button>
+        </div>
+        
+        <div style="width: 100%; height: 200px; border-radius: 12px; overflow: hidden; margin-bottom: 16px; position: relative;">
+          <img src="${prompt.image}" alt="${prompt.title}" style="width: 100%; height: 100%; object-fit: cover;"
+               onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="fallback-svg" style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center; background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);">
+            ${generateSVGFallback(prompt.category)}
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+          <span style="
+            background: #FFF7DF;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+          ">${prompt.category}</span>
+          <span style="
+            background: #F4F4F4;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+          ">${prompt.difficulty || 'Beginner'}</span>
+          ${prompt.featured ? '<span style="background: #FFC529; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;">Featured</span>' : ''}
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; color: #666; margin-bottom: 8px; font-weight: 600;">DESCRIPTION</div>
+          <p style="font-size: 14px; line-height: 1.5; color: #333; margin: 0;">${prompt.description}</p>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; color: #666; margin-bottom: 8px; font-weight: 600;">AUTHOR & STATS</div>
+          <div style="display: flex; gap: 16px; font-size: 12px;">
+            <div>By: ${prompt.author || 'Community'}</div>
+            <div>⭐ ${prompt.rating || '4.5'}</div>
+            <div>📊 Used ${prompt.usage || 0} times</div>
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+          <div style="font-size: 12px; color: #666; margin-bottom: 8px; font-weight: 600;">TAGS</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            ${(prompt.tags || []).map(tag => `
+              <span style="
+                background: #F4F4F4;
+                padding: 4px 10px;
+                border-radius: 6px;
+                font-size: 12px;
+                color: #555;
+              ">#${tag}</span>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+          <button onclick="localStorage.setItem('promptvault_lab_current', JSON.stringify(${JSON.stringify(prompt).replace(/"/g, '&quot;')})); window.location.href='lab.html';" style="
+            flex: 1;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+          ">Edit in Lab</button>
+          <button onclick="navigator.clipboard.writeText('${prompt.description.replace(/'/g, "\\'")}').then(() => { showToast('Prompt copied!'); trackPromptCopy('${prompt.id}'); this.closest('.filter-modal').remove(); })" style="
+            flex: 1;
+            background: #F4F4F4;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+          ">Copy Text</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+  }
+
+  function trackPromptCopy(promptId) {
+    const stats = usageStats[promptId] || { views: 0, copies: 0, uses: 0 };
+    stats.copies++;
+    usageStats[promptId] = stats;
+    saveUsageStats(usageStats);
+  }
+
+  function showAdvancedFilters() {
+    const modal = document.createElement('div');
+    modal.className = 'filter-modal';
+    
+    modal.innerHTML = `
+      <div class="filter-content">
+        <div class="filter-header">
+          <div class="filter-title">Advanced Filters</div>
+          <button class="filter-close" onclick="this.closest('.filter-modal').remove()">×</button>
+        </div>
+        
+        <div class="filter-section">
+          <div class="filter-section-title">Difficulty</div>
+          <div class="filter-options">
+            <button class="filter-option ${currentDifficulty === 'all' ? 'active' : ''}" data-difficulty="all">All</button>
+            <button class="filter-option ${currentDifficulty === 'Beginner' ? 'active' : ''}" data-difficulty="Beginner">Beginner</button>
+            <button class="filter-option ${currentDifficulty === 'Intermediate' ? 'active' : ''}" data-difficulty="Intermediate">Intermediate</button>
+            <button class="filter-option ${currentDifficulty === 'Advanced' ? 'active' : ''}" data-difficulty="Advanced">Advanced</button>
+          </div>
+        </div>
+        
+        <div class="filter-section">
+          <div class="filter-section-title">Sort By</div>
+          <div class="filter-options">
+            <button class="filter-option active" data-sort="popular">Most Popular</button>
+            <button class="filter-option" data-sort="recent">Most Recent</button>
+            <button class="filter-option" data-sort="rating">Highest Rated</button>
+          </div>
+        </div>
+        
+        <div class="filter-section">
+          <div class="filter-section-title">Other Options</div>
+          <div class="filter-options">
+            <button class="filter-option" data-featured="true">Featured Only</button>
+            <button class="filter-option" data-saved="true">My Saved Only</button>
+          </div>
+        </div>
+        
+        <div class="filter-actions">
+          <button class="filter-reset" onclick="resetFilters()">Reset</button>
+          <button class="filter-apply" onclick="this.closest('.filter-modal').remove(); render();">Apply</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Add event listeners to filter options
+    modal.querySelectorAll('.filter-option[data-difficulty]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modal.querySelectorAll('.filter-option[data-difficulty]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDifficulty = btn.dataset.difficulty;
+      });
+    });
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+  }
+
+  function resetFilters() {
+    currentCategory = 'all';
+    currentDifficulty = 'all';
+    currentPage = 1;
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.classList.remove('active');
+    });
+    document.querySelector('.filter-chip[data-category="all"]').classList.add('active');
+    render();
+  }
+
+  // Events
+  document.getElementById('back-home').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  document.getElementById('toggle-all').addEventListener('click', () => {
+    mode = 'all';
+    currentPage = 1;
+    document.getElementById('toggle-all').classList.add('active');
+    document.getElementById('toggle-my').classList.remove('active');
+    render();
+  });
+
+  document.getElementById('toggle-my').addEventListener('click', () => {
+    mode = 'my';
+    currentPage = 1;
+    document.getElementById('toggle-my').classList.add('active');
+    document.getElementById('toggle-all').classList.remove('active');
+    render();
+  });
+
+  searchInput.addEventListener('input', () => {
+    currentPage = 1;
+    render();
+  });
+
+  // Filter chips
+  document.querySelectorAll('.filter-chip[data-category]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (chip.id === 'advanced-filter-btn') {
+        showAdvancedFilters();
+        return;
+      }
+      
+      currentPage = 1;
+      document.querySelectorAll('.filter-chip[data-category]').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentCategory = chip.dataset.category;
+      render();
+    });
+  });
+
+  // FAB functionality
+  const mainFab = document.getElementById('main-fab');
+  const fabActions = document.getElementById('fab-actions');
+  
+  mainFab.addEventListener('click', () => {
+    fabActions.classList.toggle('open');
+    mainFab.textContent = fabActions.classList.contains('open') ? '×' : '+';
+  });
+
+  document.getElementById('import-prompt').addEventListener('click', importPrompts);
+
+  document.getElementById('export-all').addEventListener('click', () => {
+    const promptsToExport = mode === 'all' ? allPrompts : myPrompts;
+    const dataStr = JSON.stringify(promptsToExport, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `promptvault-${mode}-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showToast(`Exported ${promptsToExport.length} prompts!`);
+  });
+
+  document.getElementById('random-prompt').addEventListener('click', () => {
+    const source = mode === 'all' ? allPrompts : myPrompts;
+    if (source.length === 0) {
+      showToast('No prompts available!');
+      return;
+    }
+    
+    const randomPrompt = source[Math.floor(Math.random() * source.length)];
+    showPromptDetails(randomPrompt);
+  });
+
+  // Add touch feedback for interactive elements
+  document.querySelectorAll('.vault-toggle button, .back-button, .filter-chip').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Initialize the app
+  async function initializeApp() {
+    allPrompts = await loadPrompts();
+    render();
+  }
+
+  // Global function to add prompts programmatically
+  window.addPromptToVault = function(promptData) {
+    return addPromptManually(promptData);
+  };
+
+  // Start the app
+  initializeApp();
+</script>
+</body>
+</html>

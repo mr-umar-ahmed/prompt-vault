@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Video Tutoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f8f9fa;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .tutor-header {
+      background: #ffffff;
+      padding: clamp(16px, 5vw, 20px) clamp(16px, 4vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e0e0e0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(18px, 5vw, 22px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      color: #333;
+    }
+
+    .back-button:active {
+      background: rgba(0, 0, 0, 0.05);
+      transform: scale(0.95);
+    }
+
+    .tutor-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 700;
+      text-align: center;
+      flex: 1;
+      color: #333;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 18px;
+      color: #555;
+    }
+
+    .header-icon:active {
+      background: rgba(0, 0, 0, 0.05);
+      transform: scale(0.95);
+    }
+
+    /* Main content */
+    .tutor-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Course info header */
+    .course-info {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: clamp(20px, 5vw, 28px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: clamp(20px, 5vw, 28px);
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 4vw, 20px);
+    }
+
+    .course-icon {
+      font-size: clamp(36px, 8vw, 48px);
+      width: clamp(60px, 12vw, 80px);
+      height: clamp(60px, 12vw, 80px);
+      background: linear-gradient(135deg, #FFC529 0%, #FF8C00 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.3);
+    }
+
+    .course-details {
+      flex: 1;
+    }
+
+    .course-name {
+      font-size: clamp(18px, 4.5vw, 24px);
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111111;
+    }
+
+    .course-desc {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #666666;
+      margin-bottom: 12px;
+    }
+
+    .course-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 14px;
+      color: #777;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FFC529, #FF8C00);
+      border-radius: 3px;
+      width: 35%; /* Example progress */
+    }
+
+    /* Video container */
+    .video-container {
+      background: #111111;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: clamp(20px, 5vw, 28px);
+      aspect-ratio: 16/9;
+      position: relative;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .video-placeholder {
+      color: white;
+      font-size: clamp(16px, 4vw, 20px);
+      text-align: center;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: linear-gradient(135deg, #3a3a3a, #1a1a1a);
+    }
+
+    .video-player {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.7));
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .video-container:hover .video-controls {
+      opacity: 1;
+    }
+
+    .video-title {
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .control-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .control-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Video lessons */
+    .video-lessons {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .lessons-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .lessons-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 700;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lessons-count {
+      font-size: 14px;
+      color: #777;
+    }
+
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      padding: clamp(16px, 4vw, 20px);
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .lesson-item:last-child {
+      border-bottom: none;
+    }
+
+    .lesson-item:active {
+      background: #f9f9f9;
+    }
+
+    .lesson-item.active {
+      background: #f8f9fa;
+      border-left: 4px solid #FFC529;
+    }
+
+    .lesson-item.completed::before {
+      content: "✓";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #4CAF50;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .lesson-number {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 600;
+      margin-right: clamp(16px, 4vw, 20px);
+      color: #777;
+      min-width: 30px;
+    }
+
+    .lesson-content {
+      flex: 1;
+    }
+
+    .lesson-name {
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #111111;
+    }
+
+    .lesson-meta {
+      display: flex;
+      gap: 12px;
+      font-size: clamp(13px, 3.2vw, 14px);
+      color: #777;
+    }
+
+    .lesson-duration, .lesson-views {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .play-button {
+      background: #FFC529;
+      color: #111111;
+      border: none;
+      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(255, 197, 41, 0.3);
+    }
+
+    .play-button:active {
+      transform: scale(0.95);
+    }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      padding: 12px;
+      justify-content: space-around;
+      z-index: 90;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #777;
+      font-size: 12px;
+    }
+
+    .nav-item.active {
+      color: #FFC529;
+    }
+
+    .nav-item:active {
+      background: rgba(255, 197, 41, 0.1);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive layout */
+    @media (min-width: 768px) {
+      .tutor-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .course-info {
+        grid-column: 1 / -1;
+      }
+
+      .video-container {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+
+      .video-lessons {
+        grid-column: 2;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .tutor-body {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="tutor-header">
+    <div class="back-button" id="back-button">
+      <i class="fas fa-chevron-left"></i>
+    </div>
+    <div class="tutor-title" id="page-title">Video Tutoring</div>
+    <div class="header-actions">
+      <div class="header-icon" id="search-button">
+        <i class="fas fa-search"></i>
+      </div>
+      <div class="header-icon" id="bookmark-button">
+        <i class="far fa-bookmark"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="tutor-body">
+    <!-- Course Info Header -->
+    <div class="course-info" id="course-info">
+      <div class="course-icon" id="course-icon">
+        <i class="fas fa-globe"></i>
+      </div>
+      <div class="course-details">
+        <div class="course-name" id="course-name">Web Development & Content Creation</div>
+        <div class="course-desc" id="course-desc">Learn web development, content creation, and AI tools through comprehensive video tutorials</div>
+        <div class="course-meta">
+          <div class="meta-item">
+            <i class="far fa-clock"></i>
+            <span>6h 30m</span>
+          </div>
+          <div class="meta-item">
+            <i class="far fa-play-circle"></i>
+            <span>20 lessons</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-signal"></i>
+            <span>Beginner to Advanced</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video Player -->
+    <div class="video-container">
+      <div class="video-placeholder" id="video-placeholder">
+        <i class="fas fa-play-circle" style="font-size: 48px; margin-bottom: 16px; opacity: 0.7;"></i>
+        <div style="margin-bottom: 8px;">Select a lesson to start watching</div>
+        <div style="font-size: 14px; opacity: 0.7;">Video will appear here</div>
+      </div>
+      <iframe class="video-player" id="video-player" style="display: none;" 
+              frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      <div class="video-controls">
+        <div>
+          <div class="video-title" id="current-video-title">Introduction to Web Development</div>
+          <div style="color: #ccc; font-size: 14px;">PromptVault • <span id="current-video-duration">12:30</span></div>
+        </div>
+        <div class="video-actions">
+          <button class="control-btn" id="like-button">
+            <i class="far fa-thumbs-up"></i>
+          </button>
+          <button class="control-btn" id="bookmark-video-button">
+            <i class="far fa-bookmark"></i>
+          </button>
+          <button class="control-btn" id="share-button">
+            <i class="fas fa-share"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video Lessons -->
+    <div class="video-lessons">
+      <div class="lessons-header">
+        <div class="lessons-title">
+          <i class="fas fa-play-circle"></i>
+          <span>Course Content</span>
+        </div>
+        <div class="lessons-count" id="lessons-count">20 lessons</div>
+      </div>
+      <div id="lessons-list">
+        <!-- Lessons will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <i class="fas fa-home nav-icon"></i>
+      <span>Home</span>
+    </div>
+    <div class="nav-item">
+      <i class="fas fa-compass nav-icon"></i>
+      <span>Explore</span>
+    </div>
+    <div class="nav-item">
+      <i class="fas fa-bookmark nav-icon"></i>
+      <span>Saved</span>
+    </div>
+    <div class="nav-item">
+      <i class="fas fa-user nav-icon"></i>
+      <span>Profile</span>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script>
+  // Video course data structure with real YouTube video IDs
+  const videoCourses = {
+    website: {
+      title: "Web Development & Content Creation",
+      icon: "fa-globe",
+      description: "Learn web development, content creation, and AI tools through comprehensive video tutorials",
+      duration: "6h 30m",
+      level: "Beginner to Advanced",
+      lessons: [
+        {
+          id: "8mAITcNt710",
+          title: "HTML Full Course - Build a Website Tutorial",
+          duration: "2:07:34",
+          views: "3.5M",
+          description: "Learn the basics of HTML5 and web development in this complete course"
+        },
+        {
+          id: "1Rs2ND1ryYc",
+          title: "CSS Tutorial - Zero to Hero",
+          duration: "6:18:38",
+          views: "1.8M",
+          description: "Complete CSS course to take you from beginner to advanced level"
+        },
+        {
+          id: "W6NZfCO5SIk",
+          title: "JavaScript Programming - Full Course",
+          duration: "7:43:23",
+          views: "5.2M",
+          description: "Learn JavaScript programming from scratch in this comprehensive tutorial"
+        },
+        {
+          id: "iiADhChRriM",
+          title: "React JS Course for Beginners",
+          duration: "5:39:41",
+          views: "2.1M",
+          description: "Complete React JS tutorial for beginners with projects"
+        },
+        {
+          id: "wl3pZ4d4LWw",
+          title: "Python for Beginners - Full Course",
+          duration: "4:26:52",
+          views: "4.7M",
+          description: "Learn Python programming from scratch in this comprehensive course"
+        },
+        {
+          id: "rfscVS0vtbw",
+          title: "Learn Python - Full Course for Beginners",
+          duration: "4:26:52",
+          views: "18M",
+          description: "FreeCodeCamp's popular Python course for absolute beginners"
+        },
+        {
+          id: "HXV3zeQKqGY",
+          title: "SQL Tutorial - Full Database Course",
+          duration: "4:20:39",
+          views: "6.1M",
+          description: "Learn SQL and database management in this complete course"
+        },
+        {
+          id: "8ext9G7xspg",
+          title: "FastAPI Tutorial - Building APIs",
+          duration: "1:10:59",
+          views: "890K",
+          description: "Learn to build fast APIs with Python and FastAPI"
+        },
+        {
+          id: "F-sFp_AvHc8",
+          title: "Intro to Data Science",
+          duration: "1:13:58",
+          views: "1.2M",
+          description: "Introduction to data science and machine learning concepts"
+        },
+        {
+          id: "pRNhdI9PVmg",
+          title: "Git and GitHub for Beginners",
+          duration: "1:09:13",
+          views: "2.3M",
+          description: "Complete guide to version control with Git and GitHub"
+        },
+        {
+          id: "3n1T_A9dC4Y",
+          title: "Docker Tutorial for Beginners",
+          duration: "2:46:15",
+          views: "1.1M",
+          description: "Learn Docker containerization from the ground up"
+        },
+        {
+          id: "k9ZP6KPY4oc",
+          title: "AWS Cloud Practitioner Essentials",
+          duration: "4:25:40",
+          views: "950K",
+          description: "Introduction to Amazon Web Services and cloud computing"
+        },
+        {
+          id: "t_ispmWmdjY",
+          title: "Google Cloud Platform Beginner Tutorial",
+          duration: "3:26:32",
+          views: "720K",
+          description: "Getting started with Google Cloud Platform services"
+        },
+        {
+          id: "7TLnNwK2aJA",
+          title: "Content Marketing Strategy",
+          duration: "1:22:15",
+          views: "540K",
+          description: "Develop an effective content marketing strategy for your business"
+        },
+        {
+          id: "s15d7kK-7p4",
+          title: "SEO Tutorial for Beginners",
+          duration: "1:35:52",
+          views: "1.4M",
+          description: "Complete SEO guide to improve your website's search ranking"
+        },
+        {
+          id: "lkIFF4maKMU",
+          title: "Social Media Marketing Course 2023",
+          duration: "2:18:45",
+          views: "890K",
+          description: "Master social media marketing across all major platforms"
+        },
+        {
+          id: "JMUxmLyrhSk",
+          title: "Email Marketing Crash Course",
+          duration: "1:04:22",
+          views: "680K",
+          description: "Learn to create effective email marketing campaigns"
+        },
+        {
+          id: "J7IK7TG6h1k",
+          title: "Video Editing with DaVinci Resolve",
+          duration: "2:45:10",
+          views: "1.1M",
+          description: "Professional video editing tutorial using DaVinci Resolve"
+        },
+        {
+          id: "8mAITcNt710",
+          title: "Graphic Design Fundamentals",
+          duration: "1:53:27",
+          views: "950K",
+          description: "Learn the principles of graphic design and visual communication"
+        },
+        {
+          id: "otRnH5MNo_M",
+          title: "AI Tools for Content Creation",
+          duration: "1:38:44",
+          views: "1.2M",
+          description: "Explore AI-powered tools to enhance your content creation workflow"
+        }
+      ]
+    }
+  };
+
+  // DOM elements
+  const pageTitle = document.getElementById('page-title');
+  const courseInfo = document.getElementById('course-info');
+  const courseIcon = document.getElementById('course-icon');
+  const courseName = document.getElementById('course-name');
+  const courseDesc = document.getElementById('course-desc');
+  const videoPlaceholder = document.getElementById('video-placeholder');
+  const videoPlayer = document.getElementById('video-player');
+  const lessonsList = document.getElementById('lessons-list');
+  const backButton = document.getElementById('back-button');
+  const currentVideoTitle = document.getElementById('current-video-title');
+  const currentVideoDuration = document.getElementById('current-video-duration');
+  const lessonsCount = document.getElementById('lessons-count');
+  const progressFill = document.getElementById('progress-fill');
+
+  // Initialize the page
+  function initializePage() {
+    // Get category from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const category = urlParams.get('category');
+    
+    if (category && videoCourses[category]) {
+      loadCategory(category);
+    } else {
+      // If no valid category, default to website
+      loadCategory('website');
+    }
+  }
+
+  // Load category data
+  function loadCategory(category) {
+    const course = videoCourses[category];
+    
+    // Update UI
+    pageTitle.textContent = `Video Tutoring - ${course.title}`;
+    courseIcon.innerHTML = `<i class="fas ${course.icon}"></i>`;
+    courseName.textContent = course.title;
+    courseDesc.textContent = course.description;
+    lessonsCount.textContent = `${course.lessons.length} lessons`;
+    
+    // Load lessons
+    loadLessons(course.lessons);
+    
+    // Set progress (example: 35%)
+    progressFill.style.width = '35%';
+    
+    // Auto-play the first lesson
+    if (course.lessons.length > 0) {
+      setTimeout(() => {
+        playVideo(course.lessons[0].id, course.lessons[0]);
+        
+        // Set first lesson as active
+        document.querySelectorAll('.lesson-item')[0].classList.add('active');
+      }, 500);
+    }
+  }
+
+  // Load lessons list
+  function loadLessons(lessons) {
+    let html = '';
+    lessons.forEach((lesson, index) => {
+      const isCompleted = index < 8; // Example: first 8 lessons completed
+      const isActive = index === 0; // Example: first lesson active
+      
+      html += `
+        <div class="lesson-item ${isCompleted ? 'completed' : ''} ${isActive ? 'active' : ''}" 
+             data-lesson="${lesson.id}" data-index="${index}">
+          <div class="lesson-number">${index + 1}</div>
+          <div class="lesson-content">
+            <div class="lesson-name">${lesson.title}</div>
+            <div class="lesson-meta">
+              <div class="lesson-duration">
+                <i class="far fa-clock"></i>
+                <span>${lesson.duration}</span>
+              </div>
+              <div class="lesson-views">
+                <i class="far fa-eye"></i>
+                <span>${lesson.views}</span>
+              </div>
+            </div>
+          </div>
+          <button class="play-button">
+            <i class="fas fa-${isCompleted ? 'check' : 'play'}"></i>
+          </button>
+        </div>
+      `;
+    });
+    lessonsList.innerHTML = html;
+    
+    // Add event listeners to lesson items
+    document.querySelectorAll('.lesson-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const videoId = item.getAttribute('data-lesson');
+        const index = parseInt(item.getAttribute('data-index'));
+        
+        // Update active state
+        document.querySelectorAll('.lesson-item').forEach(li => {
+          li.classList.remove('active');
+        });
+        item.classList.add('active');
+        
+        // Play video
+        playVideo(videoId, lessons[index]);
+      });
+    });
+  }
+
+  // Play video
+  function playVideo(videoId, lesson) {
+    // Hide placeholder, show player
+    videoPlaceholder.style.display = 'none';
+    videoPlayer.style.display = 'block';
+    
+    // Set video source with autoplay
+    videoPlayer.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1`;
+    
+    // Update video info
+    currentVideoTitle.textContent = lesson.title;
+    currentVideoDuration.textContent = lesson.duration;
+    
+    // Update page title to show current lesson
+    document.title = `${lesson.title} - PromptVault Video Tutoring`;
+  }
+
+  // Event listeners
+  backButton.addEventListener('click', () => {
+    window.location.href = 'tutor.html';
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .lesson-item, .header-icon, .nav-item').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Initialize
+  initializePage();
+</script>
+</body>
+</html>

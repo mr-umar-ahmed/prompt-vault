@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Prompt Tutor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Learn AI prompt engineering with interactive lessons and video tutorials">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* === PROMPTVAULT DESIGN SYSTEM === */
+    :root {
+      --primary-yellow: #FFC529;
+      --secondary-yellow: #FFB800;
+      --tertiary-yellow: #ff9e00;
+      --quaternary-yellow: #ff8500;
+      --background-cream: #FFF7DF;
+      --background-cream-light: #FFFBE6;
+      --background-white: #FFFFFF;
+      --text-dark: #111111;
+      --text-medium: #333333;
+      --text-light: #666666;
+      --text-gray: #777777;
+      --success-green: #52C41A;
+      --success-light: #E6F7EE;
+      
+      --blur-bg: rgba(255, 255, 255, 0.85);
+      --card-shadow: 0 4px 20px rgba(255, 197, 41, 0.12), 0 1px 4px rgba(0, 0, 0, 0.05);
+      --card-shadow-hover: 0 12px 32px rgba(255, 197, 41, 0.2), 0 2px 8px rgba(0, 0, 0, 0.08);
+      --card-shadow-glow: 0 8px 28px rgba(255, 197, 41, 0.25);
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-2xl: 28px;
+      --radius-3xl: 36px;
+      
+      --safe-area-top: env(safe-area-inset-top, 20px);
+      --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+      
+      --transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+      --transition-fast: all 0.2s ease;
+    }
+
+    /* === GLOBAL RESET === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      height: 100%;
+      background-color: var(--background-cream);
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--background-cream) 0%, #FFEAC0 100%);
+      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      letter-spacing: -0.32px;
+      overflow-x: hidden;
+      padding-top: var(--safe-area-top);
+      padding-bottom: var(--safe-area-bottom);
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 10% 20%, rgba(255, 215, 100, 0.15) 0%, rgba(255, 247, 223, 0) 30%),
+                  radial-gradient(circle at 90% 80%, rgba(255, 200, 80, 0.12) 0%, rgba(255, 247, 223, 0) 35%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Floating decorative elements */
+    .floating-element {
+      position: absolute;
+      opacity: 0.85;
+      z-index: 0;
+      animation: float 8s ease-in-out infinite;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    .floating-1 { top: 15%; right: 5%; font-size: 28px; animation-delay: 0s; }
+    .floating-2 { bottom: 25%; left: 8%; font-size: 24px; animation-delay: -2s; }
+    .floating-3 { top: 45%; left: 5%; font-size: 20px; animation-delay: -4s; }
+    .floating-4 { bottom: 15%; right: 10%; font-size: 22px; animation-delay: -6s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-15px) rotate(5deg); }
+      50% { transform: translateY(0) rotate(0deg); }
+      75% { transform: translateY(-10px) rotate(-5deg); }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: calc(80px + var(--safe-area-bottom));
+    }
+
+    /* === HOME BUTTON === */
+    .home-button {
+      position: fixed;
+      top: calc(16px + var(--safe-area-top));
+      left: 16px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--text-dark);
+      cursor: pointer;
+      z-index: 1000;
+      transition: var(--transition);
+      border: 1px solid rgba(255, 197, 41, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .home-button:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .home-button:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* === HERO SECTION === */
+    .hero-section {
+      background: linear-gradient(135deg, var(--primary-yellow) 0%, var(--tertiary-yellow) 100%);
+      border-radius: 0 0 var(--radius-3xl) var(--radius-3xl);
+      padding: clamp(48px, 10vw, 72px) clamp(24px, 5vw, 36px) clamp(36px, 8vw, 54px);
+      text-align: center;
+      margin-bottom: clamp(28px, 6vw, 36px);
+      box-shadow: var(--card-shadow-glow);
+      position: relative;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .hero-section::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .hero-icon {
+      font-size: clamp(80px, 18vw, 104px);
+      margin-bottom: 20px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 8vw, 44px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--text-dark);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      letter-spacing: -0.8px;
+      line-height: 1.2;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(18px, 4.5vw, 22px);
+      color: rgba(17, 17, 17, 0.92);
+      margin-bottom: 28px;
+      font-weight: 500;
+      line-height: 1.5;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-highlight {
+      background: linear-gradient(45deg, var(--tertiary-yellow), var(--quaternary-yellow));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    /* === PROGRESS SECTION === */
+    .progress-section {
+      background: var(--background-white);
+      border-radius: var(--radius-xl);
+      padding: clamp(24px, 5vw, 32px);
+      box-shadow: var(--card-shadow);
+      margin-bottom: clamp(28px, 6vw, 36px);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 197, 41, 0.1);
+    }
+
+    .progress-section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary-yellow), var(--tertiary-yellow), var(--quaternary-yellow));
+      z-index: 1;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(18px, 4vw, 24px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .progress-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-title i {
+      color: var(--tertiary-yellow);
+      font-size: 20px;
+    }
+
+    .progress-stats {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: var(--text-gray);
+      background: linear-gradient(135deg, #FFF7DF, #FFFBE6);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(255, 197, 41, 0.1);
+      border: 1px solid rgba(255, 197, 41, 0.2);
+    }
+
+    .progress-bar-container {
+      background: #F0F0F0;
+      border-radius: 12px;
+      height: 20px;
+      overflow: hidden;
+      margin: 20px 0;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #E0E0E0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-yellow), var(--tertiary-yellow));
+      border-radius: 12px;
+      transition: width 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0.2) 100%);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(12px, 3vw, 14px);
+      color: var(--text-light);
+      margin-top: 12px;
+      font-weight: 600;
+      position: relative;
+      z-index: 2;
+    }
+
+    .progress-labels span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .progress-labels span::before {
+      content: "";
+      display: block;
+      width: 8px;
+      height: 8px;
+      background: var(--tertiary-yellow);
+      border-radius: 50%;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(255, 197, 41, 0.4);
+    }
+
+    .progress-labels span:first-child::before {
+      background: #ccc;
+      box-shadow: none;
+    }
+
+    .progress-labels span:last-child::before {
+      background: var(--success-green);
+      box-shadow: 0 2px 6px rgba(82, 196, 26, 0.4);
+    }
+
+    /* === CATEGORIES SECTION === */
+    .categories-section {
+      margin-bottom: clamp(36px, 8vw, 52px);
+      padding: 0 clamp(16px, 4vw, 24px);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(20px, 4vw, 28px);
+    }
+
+    .section-title {
+      font-size: clamp(22px, 5vw, 26px);
+      font-weight: 800;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 8px;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 56px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-yellow), var(--tertiary-yellow));
+      border-radius: 2px;
+    }
+
+    .section-count {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: var(--text-gray);
+      font-weight: 500;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(16px, 4vw, 20px);
+    }
+
+    @media (max-width: 380px) {
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .categories-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .categories-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .category-card {
+      background: var(--background-white);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .category-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-yellow), var(--tertiary-yellow), var(--quaternary-yellow));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+      z-index: 2;
+    }
+
+    .category-card:hover::before,
+    .category-card:focus::before {
+      transform: scaleX(1);
+    }
+
+    .category-card:hover, .category-card:focus {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: var(--card-shadow-hover);
+      z-index: 3;
+    }
+
+    .category-card:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .category-card.active {
+      border-color: var(--primary-yellow);
+      background: var(--background-cream-light);
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .category-card.completed {
+      border-color: var(--success-green);
+      background: var(--success-light);
+    }
+
+    .category-card.completed::before {
+      background: var(--success-green);
+    }
+
+    .category-card.completed::after {
+      content: '\f00c';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      background: var(--success-green);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(82, 196, 26, 0.4);
+      z-index: 3;
+    }
+
+    .category-icon {
+      font-size: clamp(36px, 8vw, 44px);
+      margin-bottom: clamp(12px, 3vw, 16px);
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
+    }
+
+    .category-name {
+      font-size: clamp(18px, 4.5vw, 20px);
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+      line-height: 1.3;
+      position: relative;
+      z-index: 2;
+    }
+
+    .category-desc {
+      font-size: clamp(14px, 3.5vw, 15px);
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+      flex-grow: 1;
+    }
+
+    .category-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(13px, 3.2vw, 14px);
+      color: var(--text-gray);
+      position: relative;
+      z-index: 2;
+      padding-top: 14px;
+      border-top: 1px dashed #E8E8E8;
+    }
+
+    .category-stats span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .category-stats span:last-child {
+      background: linear-gradient(135deg, #FFF7DF, #FFFBE6);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 197, 41, 0.2);
+    }
+
+    .category-card.completed .category-stats span:last-child {
+      background: rgba(82, 196, 26, 0.15);
+      color: var(--success-green);
+      border-color: rgba(82, 196, 26, 0.3);
+    }
+
+    /* === CATEGORY POPUP === */
+    .category-popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .popup-content {
+      background: var(--background-cream);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--card-shadow-heavy);
+      animation: popupSlide 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      position: relative;
+      border: 1px solid rgba(255, 197, 41, 0.3);
+    }
+
+    @keyframes popupSlide {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .popup-header {
+      background: linear-gradient(135deg, var(--primary-yellow) 0%, var(--tertiary-yellow) 100%);
+      padding: clamp(32px, 7vw, 40px) clamp(28px, 6vw, 36px);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .popup-header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%);
+      z-index: 0;
+    }
+
+    .popup-icon {
+      font-size: clamp(72px, 16vw, 88px);
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .popup-title {
+      font-size: clamp(28px, 7vw, 36px);
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-dark);
+      position: relative;
+      z-index: 1;
+      line-height: 1.2;
+    }
+
+    .popup-desc {
+      font-size: clamp(18px, 4.5vw, 20px);
+      color: rgba(17, 17, 17, 0.9);
+      max-width: 90%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      line-height: 1.5;
+    }
+
+    .popup-body {
+      padding: clamp(32px, 7vw, 40px);
+    }
+
+    .popup-body p {
+      font-size: clamp(16px, 4vw, 18px);
+      margin-bottom: 28px;
+      color: var(--text-medium);
+      line-height: 1.6;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .popup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(16px, 3.5vw, 20px);
+      margin-top: clamp(20px, 4vw, 28px);
+    }
+
+    @media (min-width: 480px) {
+      .popup-actions {
+        flex-direction: row;
+      }
+    }
+
+    .popup-actions button {
+      border-radius: 999px;
+      border: none;
+      height: clamp(56px, 14vw, 64px);
+      font-size: clamp(16px, 4vw, 18px);
+      cursor: pointer;
+      font-weight: 700;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      letter-spacing: -0.3px;
+    }
+
+    .popup-actions button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+      z-index: -1;
+    }
+
+    .popup-actions button:hover::after {
+      transform: translateX(100%);
+    }
+
+    .btn-text {
+      background: linear-gradient(45deg, #111111, #333333);
+      color: white;
+    }
+
+    .btn-video {
+      background: linear-gradient(45deg, var(--primary-yellow), var(--tertiary-yellow));
+      color: var(--text-dark);
+    }
+
+    .btn-close {
+      background: linear-gradient(45deg, #F0F0F0, #E0E0E0);
+      color: var(--text-gray);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-text:active, 
+    .btn-video:active, 
+    .btn-close:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-text:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-video:hover {
+      box-shadow: 0 8px 20px rgba(255, 180, 0, 0.35);
+    }
+
+    .btn-close:hover {
+      background: linear-gradient(45deg, #E8E8E8, #D8D8D8);
+      color: var(--text-dark);
+    }
+
+    /* === RIPPLE EFFECT === */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.7);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* === SCROLLBAR STYLING === */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--tertiary-yellow);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-yellow);
+    }
+
+    /* === LOADING STATE === */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+      cursor: wait;
+    }
+
+    /* === ACCESSIBILITY === */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* === RESPONSIVE ADJUSTMENTS === */
+    @media (min-width: 768px) {
+      .hero-section {
+        padding: clamp(60px, 10vw, 80px) clamp(40px, 6vw, 50px) clamp(48px, 8vw, 64px);
+      }
+      
+      .popup-body {
+        padding: clamp(36px, 6vw, 44px);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .categories-section {
+        padding: 0 40px;
+      }
+    }
+
+    /* === ANIMATIONS FOR PAGE LOAD === */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    }
+
+    /* === TAB FOCUS STYLES === */
+    button:focus-visible,
+    .category-card:focus-visible,
+    .home-button:focus-visible {
+      outline: 2px solid var(--primary-yellow);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative floating elements -->
+  <div class="floating-element floating-1">✨</div>
+  <div class="floating-element floating-2">💡</div>
+  <div class="floating-element floating-3">🚀</div>
+  <div class="floating-element floating-4">🎯</div>
+
+  <!-- Home Button -->
+  <button class="home-button" id="home-button" aria-label="Go to home">
+    <i class="fas fa-home"></i>
+  </button>
+
+  <div class="app-shell">
+    <div class="tutor-interface">
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="hero-icon animate-in">✨</div>
+          <h1 class="hero-title animate-in">Master AI Prompting</h1>
+          <p class="hero-subtitle animate-in">Learn to craft <span class="hero-highlight">perfect prompts</span> that get exactly what you need from any AI</p>
+        </div>
+      </div>
+
+      <div class="tutor-body">
+        <!-- Progress Section -->
+        <div class="progress-section animate-in">
+          <div class="progress-header">
+            <div class="progress-title">
+              <i class="fas fa-chart-line"></i>
+              <span>Learning Progress</span>
+            </div>
+            <div class="progress-stats" id="progress-stats">0/10 Complete</div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-labels">
+            <span>Beginner</span>
+            <span>Intermediate</span>
+            <span>Advanced</span>
+          </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="categories-section">
+          <div class="section-header">
+            <h2 class="section-title animate-in">
+              <i class="fas fa-book-open"></i>
+              <span>Learning Paths</span>
+            </h2>
+            <div class="section-count animate-in" id="category-count">10 paths</div>
+          </div>
+          <div class="categories-grid" id="categories-grid">
+            <!-- Categories will be populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Popup -->
+  <div class="category-popup" id="category-popup" role="dialog" aria-modal="true">
+    <div class="popup-content">
+      <div class="popup-header">
+        <div class="popup-icon" id="popup-icon">🌐</div>
+        <div class="popup-title" id="popup-title">Website Prompting</div>
+        <div class="popup-desc" id="popup-desc">Learn to create effective prompts for web content and landing pages</div>
+      </div>
+      <div class="popup-body">
+        <p>Choose your preferred learning method to master this skill:</p>
+        <div class="popup-actions">
+          <button class="btn-text" id="btn-text-tutoring" aria-label="Start interactive tutoring">
+            <i class="fas fa-edit"></i>
+            <span>Interactive Tutoring</span>
+          </button>
+          <button class="btn-video" id="btn-video-tutoring" aria-label="Watch video lessons">
+            <i class="fas fa-video"></i>
+            <span>Video Lessons</span>
+          </button>
+        </div>
+        <div class="popup-actions">
+          <button class="btn-close" id="btn-close-popup" aria-label="Close popup">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Categories</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lesson data structure
+    const categories = {
+      website: {
+        title: "Website Prompting",
+        icon: "🌐",
+        steps: [
+          {
+            question: "Great choice! 🌐 Website prompts work best when you describe the page section clearly (hero, features, FAQ, etc.). What type of website are you working on?",
+            hint: "Examples: e-commerce store, SaaS platform, portfolio, blog, corporate site"
+          },
+          {
+            question: "Nice! Who is your target audience for this website?",
+            hint: "Consider demographics like age, profession, interests, or pain points"
+          },
+          {
+            question: "Good thinking! What is the main action you want visitors to take (sign up, buy, contact, download)?",
+            hint: "This is your call-to-action (CTA) - be specific about what success looks like"
+          },
+          {
+            question: "Awesome preparation! 🎯 Now write a complete prompt asking AI to write a landing page hero section for your website. Include all the details we discussed!",
+            hint: "Combine: website type + audience + main action + any specific requirements"
+          }
+        ],
+        completion: "You've mastered website prompting! You now know how to structure prompts for effective web content that converts visitors."
+      },
+      marketing: {
+        title: "Marketing",
+        icon: "📈",
+        steps: [
+          {
+            question: "Excellent! 📈 Marketing prompts should include product, audience, and tone. What are you promoting?",
+            hint: "Be specific about the product or service features and benefits"
+          },
+          {
+            question: "Perfect! Who is your ideal customer for this product?",
+            hint: "Think about their needs, desires, and what motivates them to buy"
+          },
+          {
+            question: "Great! What tone do you want (fun, professional, bold, empathetic, urgent)?",
+            hint: "The tone should match both your brand and your audience's expectations"
+          },
+          {
+            question: "Ready to create! ✨ Write a prompt asking AI to create a social media post for this product. Include all the key elements!",
+            hint: "Combine: product + audience + tone + platform (Instagram, Twitter, etc.)"
+          }
+        ],
+        completion: "Marketing mastery achieved! You can now craft prompts that create compelling marketing content for any audience."
+      },
+      coding: {
+        title: "Coding",
+        icon: "💻",
+        steps: [
+          {
+            question: "Smart choice! 💻 Coding prompts are strong when you include language, constraints, and examples. What programming language are you using?",
+            hint: "Examples: Python, JavaScript, HTML/CSS, React, Node.js, etc."
+          },
+          {
+            question: "Good! What problem or feature do you want the code to solve?",
+            hint: "Be specific about the functionality and any edge cases to consider"
+          },
+          {
+            question: "Important question: Do you want explanation, code only, or both?",
+            hint: "Explanations help learning, while code-only is faster for experienced developers"
+          },
+          {
+            question: "Time to code! 🚀 Write a prompt asking AI to generate code for this task. Include all the technical details!",
+            hint: "Combine: language + problem + output format + any constraints"
+          }
+        ],
+        completion: "Code prompting perfected! You can now generate efficient, well-documented code for any programming task."
+      },
+      general: {
+        title: "General Prompting",
+        icon: "🌟",
+        steps: [
+          {
+            question: "Great foundation! 🌟 General prompts still need context. What task do you want the AI to help with today?",
+            hint: "Examples: writing, analysis, brainstorming, planning, learning"
+          },
+          {
+            question: "Good start! Who will use the result (you, customers, students, team members)?",
+            hint: "The audience affects the complexity, tone, and depth of the response"
+          },
+          {
+            question: "Nice! How detailed should the answer be (short summary, 1 page, step-by-step guide)?",
+            hint: "Consider the purpose - quick reference vs. comprehensive guide"
+          },
+          {
+            question: "Final step! 📝 Write a complete prompt combining all this information. Make it clear and actionable!",
+            hint: "Combine: task + audience + detail level + any specific requirements"
+          }
+        ],
+        completion: "Prompt engineering fundamentals mastered! You can now structure clear, effective prompts for any AI task."
+      },
+      creative: {
+        title: "Creative Writing",
+        icon: "✍️",
+        steps: [
+          {
+            question: "Creative writing! ✍️ Let's start with genre. What type of creative piece are you working on?",
+            hint: "Examples: short story, poem, script, novel chapter, blog post"
+          },
+          {
+            question: "Great choice! What's the main theme or message you want to convey?",
+            hint: "Think about emotions, lessons, or ideas you want readers to take away"
+          },
+          {
+            question: "Perfect! Who is your target audience for this piece?",
+            hint: "Consider age group, interests, and reading level"
+          },
+          {
+            question: "Time to create! 🎨 Write a prompt asking AI to help with your creative piece. Include all the key elements!",
+            hint: "Combine: genre + theme + audience + any specific requirements"
+          }
+        ],
+        completion: "Creative writing prompts mastered! You can now craft prompts that inspire unique and engaging creative content."
+      },
+      business: {
+        title: "Business & Strategy",
+        icon: "💼",
+        steps: [
+          {
+            question: "Business prompts! 💼 Let's start with your business goal. What are you trying to achieve?",
+            hint: "Examples: increase sales, improve processes, launch a product, enter new markets"
+          },
+          {
+            question: "Great goal! What industry or market are you operating in?",
+            hint: "Be specific about your niche, competitors, and market conditions"
+          },
+          {
+            question: "Perfect! What's your timeline and available resources?",
+            hint: "Consider budget, team size, technology, and time constraints"
+          },
+          {
+            question: "Ready for strategy! 📊 Write a prompt asking AI to help with your business challenge. Include all the key details!",
+            hint: "Combine: goal + industry + resources + desired output format"
+          }
+        ],
+        completion: "Business prompting mastered! You can now create prompts that generate valuable business insights and strategies."
+      },
+      research: {
+        title: "Research & Analysis",
+        icon: "🔍",
+        steps: [
+          {
+            question: "Research prompts! 🔍 What topic or question are you researching?",
+            hint: "Be specific about your research focus and scope"
+          },
+          {
+            question: "Great topic! What type of analysis do you need?",
+            hint: "Examples: literature review, data analysis, competitive analysis, trend report"
+          },
+          {
+            question: "Perfect! What's the intended use of this research?",
+            hint: "Consider if it's for academic, business, personal, or decision-making purposes"
+          },
+          {
+            question: "Time to research! 📚 Write a prompt asking AI to help with your research. Include all the key requirements!",
+            hint: "Combine: topic + analysis type + purpose + desired output format"
+          }
+        ],
+        completion: "Research prompting mastered! You can now create prompts that generate comprehensive and well-structured research content."
+      },
+      education: {
+        title: "Education & Training",
+        icon: "🎓",
+        steps: [
+          {
+            question: "Education prompts! 🎓 What subject or skill are you teaching?",
+            hint: "Be specific about the topic and learning objectives"
+          },
+          {
+            question: "Great subject! Who are your learners?",
+            hint: "Consider age, background knowledge, learning preferences, and goals"
+          },
+          {
+            question: "Perfect! What learning format do you prefer?",
+            hint: "Examples: lesson plan, quiz, interactive activity, study guide, presentation"
+          },
+          {
+            question: "Time to educate! 👨‍🏫 Write a prompt asking AI to create educational content. Include all the key elements!",
+            hint: "Combine: subject + audience + format + learning objectives"
+          }
+        ],
+        completion: "Education prompting mastered! You can now create prompts that generate effective educational materials for any audience."
+      },
+      technical: {
+        title: "Technical Writing",
+        icon: "📋",
+        steps: [
+          {
+            question: "Technical writing! 📋 What technical topic or product are you documenting?",
+            hint: "Be specific about the technology, system, or process"
+          },
+          {
+            question: "Great topic! Who is your target audience?",
+            hint: "Consider technical expertise level: beginner, intermediate, or expert"
+          },
+          {
+            question: "Perfect! What type of documentation do you need?",
+            hint: "Examples: user manual, API documentation, technical guide, troubleshooting"
+          },
+          {
+            question: "Time to document! 📝 Write a prompt asking AI to create technical documentation. Include all the key details!",
+            hint: "Combine: topic + audience + documentation type + specific requirements"
+          }
+        ],
+        completion: "Technical writing prompts mastered! You can now create prompts that generate clear and accurate technical documentation."
+      },
+      productivity: {
+        title: "Productivity & Planning",
+        icon: "⏱️",
+        steps: [
+          {
+            question: "Productivity prompts! ⏱️ What task or project are you planning?",
+            hint: "Be specific about the scope and desired outcomes"
+          },
+          {
+            question: "Great project! What's your timeline and constraints?",
+            hint: "Consider deadlines, available resources, and potential obstacles"
+          },
+          {
+            question: "Perfect! What planning format would be most helpful?",
+            hint: "Examples: to-do list, schedule, project plan, workflow, checklist"
+          },
+          {
+            question: "Time to get organized! 📅 Write a prompt asking AI to help with your planning. Include all the key elements!",
+            hint: "Combine: project + constraints + format + specific requirements"
+          }
+        ],
+        completion: "Productivity prompting mastered! You can now create prompts that generate effective planning and organization tools."
+      }
+    };
+
+    // App state
+    let currentCategory = null;
+    let userProgress = {};
+
+    // DOM elements
+    const categoriesGrid = document.getElementById('categories-grid');
+    const progressStats = document.getElementById('progress-stats');
+    const progressFill = document.getElementById('progress-fill');
+    const categoryPopup = document.getElementById('category-popup');
+    const popupIcon = document.getElementById('popup-icon');
+    const popupTitle = document.getElementById('popup-title');
+    const popupDesc = document.getElementById('popup-desc');
+    const homeButton = document.getElementById('home-button');
+    const categoryCount = document.getElementById('category-count');
+
+    // Initialize categories grid
+    function initializeCategories() {
+      let html = '';
+      const categoryKeys = Object.keys(categories);
+      
+      categoryKeys.forEach((category, index) => {
+        const cat = categories[category];
+        html += `
+          <div class="category-card animate-in" data-category="${category}" style="animation-delay: ${index * 0.08}s">
+            <div class="category-icon">${cat.icon}</div>
+            <div class="category-name">${cat.title}</div>
+            <div class="category-desc">${cat.steps[0].hint}</div>
+            <div class="category-stats">
+              <span><i class="fas fa-list"></i> ${cat.steps.length} lessons</span>
+              <span id="${category}-progress">0%</span>
+            </div>
+          </div>
+        `;
+      });
+      
+      categoriesGrid.innerHTML = html;
+      
+      // Update category count
+      categoryCount.textContent = `${categoryKeys.length} paths`;
+    }
+
+    // Load user progress from localStorage
+    function loadProgress() {
+      const saved = localStorage.getItem('promptvault_tutor_progress');
+      userProgress = saved ? JSON.parse(saved) : {};
+      
+      // Initialize progress for each category if not exists
+      Object.keys(categories).forEach(category => {
+        if (!userProgress[category]) {
+          userProgress[category] = { completed: false, currentStep: 0, score: 0 };
+        }
+        
+        // Update progress display
+        const progressElement = document.getElementById(`${category}-progress`);
+        if (progressElement) {
+          const progress = userProgress[category];
+          const percent = progress.completed ? 100 : (progress.currentStep / categories[category].steps.length) * 100;
+          progressElement.textContent = `${Math.round(percent)}%`;
+          
+          // Mark completed categories
+          const categoryCard = document.querySelector(`.category-card[data-category="${category}"]`);
+          if (categoryCard) {
+            if (progress.completed) {
+              categoryCard.classList.add('completed');
+            }
+          }
+        }
+      });
+      
+      updateOverallProgress();
+    }
+
+    // Save progress to localStorage
+    function saveProgress() {
+      localStorage.setItem('promptvault_tutor_progress', JSON.stringify(userProgress));
+      updateOverallProgress();
+    }
+
+    // Update overall progress display
+    function updateOverallProgress() {
+      const categoryKeys = Object.keys(categories);
+      const completed = categoryKeys.filter(category => userProgress[category]?.completed).length;
+      const total = categoryKeys.length;
+      const percent = (completed / total) * 100;
+      
+      progressStats.textContent = `${completed}/${total} Complete`;
+      progressFill.style.width = `${percent}%`;
+      
+      // Update progress bar appearance based on completion
+      if (percent > 66) {
+        progressFill.style.background = 'linear-gradient(90deg, #52C41A, #73d13d)';
+      } else if (percent > 33) {
+        progressFill.style.background = 'linear-gradient(90deg, #FFC529, #73d13d)';
+      }
+    }
+
+    // Show category popup
+    function showCategoryPopup(category) {
+      if (!categories[category]) return;
+      
+      const cat = categories[category];
+      popupIcon.textContent = cat.icon;
+      popupTitle.textContent = cat.title;
+      popupDesc.textContent = cat.steps[0].hint;
+      
+      categoryPopup.style.display = 'flex';
+      currentCategory = category;
+      
+      // Prevent background scrolling when popup is open
+      document.body.style.overflow = 'hidden';
+      
+      // Add accessibility attributes
+      document.body.setAttribute('aria-hidden', 'true');
+      categoryPopup.setAttribute('aria-hidden', 'false');
+    }
+
+    // Hide category popup
+    function hideCategoryPopup() {
+      categoryPopup.style.display = 'none';
+      currentCategory = null;
+      
+      // Re-enable background scrolling
+      document.body.style.overflow = 'auto';
+      
+      // Restore accessibility attributes
+      document.body.setAttribute('aria-hidden', 'false');
+      categoryPopup.setAttribute('aria-hidden', 'true');
+    }
+
+    // Start text tutoring - redirect to text-tutoring.html
+    function startTextTutoring() {
+      if (!currentCategory || !categories[currentCategory]) return;
+      
+      // Add loading state
+      document.getElementById('btn-text-tutoring').classList.add('loading');
+      
+      // Redirect to text tutoring page with category parameter
+      setTimeout(() => {
+        window.location.href = `text-tutoring.html?category=${currentCategory}`;
+      }, 300);
+    }
+
+    // Start video tutoring - redirect to video-tutoring.html
+    function startVideoTutoring() {
+      if (!currentCategory || !categories[currentCategory]) return;
+      
+      // Add loading state
+      document.getElementById('btn-video-tutoring').classList.add('loading');
+      
+      // Redirect to video tutoring page with category parameter
+      setTimeout(() => {
+        window.location.href = `video-tutoring.html?category=${currentCategory}`;
+      }, 300);
+    }
+
+    // Event listeners
+    categoriesGrid.addEventListener('click', (e) => {
+      const categoryCard = e.target.closest('.category-card');
+      if (categoryCard) {
+        const category = categoryCard.getAttribute('data-category');
+        showCategoryPopup(category);
+      }
+    });
+
+    document.getElementById('btn-text-tutoring').addEventListener('click', startTextTutoring);
+    document.getElementById('btn-video-tutoring').addEventListener('click', startVideoTutoring);
+    document.getElementById('btn-close-popup').addEventListener('click', hideCategoryPopup);
+
+    // Close popup when clicking outside the content
+    categoryPopup.addEventListener('click', (e) => {
+      if (e.target === categoryPopup) {
+        hideCategoryPopup();
+      }
+    });
+
+    // Home button navigation
+    homeButton.addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    // Ripple effect for buttons
+    function createRipple(event) {
+      const button = event.currentTarget;
+      const ripple = document.createElement('span');
+      const rect = button.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = event.clientX - rect.left - size / 2;
+      const y = event.clientY - rect.top - size / 2;
+      
+      ripple.className = 'ripple';
+      ripple.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        left: ${x}px;
+        top: ${y}px;
+      `;
+      
+      button.style.position = 'relative';
+      button.appendChild(ripple);
+      
+      setTimeout(() => {
+        ripple.remove();
+      }, 600);
+    }
+
+    // Add ripple to all buttons
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', createRipple);
+    });
+
+    // Touch feedback for interactive elements
+    document.querySelectorAll('.category-card, .home-button').forEach(el => {
+      el.addEventListener('touchstart', function() {
+        this.style.transform = 'scale(0.98)';
+      }, { passive: true });
+      
+      el.addEventListener('touchend', function() {
+        this.style.transform = '';
+      }, { passive: true });
+    });
+
+    // Keyboard navigation for accessibility
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && categoryPopup.style.display === 'flex') {
+        hideCategoryPopup();
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeCategories();
+      loadProgress();
+      
+      // Add staggered animation to category cards on load
+      setTimeout(() => {
+        document.querySelectorAll('.category-card').forEach((card, index) => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(20px)';
+          card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, 300 + (index * 100));
+        });
+      }, 300);
+      
+      // Add animation to progress section
+      setTimeout(() => {
+        document.querySelector('.progress-section').classList.add('animate-in');
+      }, 100);
+    });
+  </script>
+</body>
+</html>

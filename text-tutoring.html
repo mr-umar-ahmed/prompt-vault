@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Text Tutoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FFF7DF 0%, #FFF0C4 100%);
+      color: #1A1A1A;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .tutor-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(24px, 7vw, 32px) clamp(20px, 5vw, 28px) clamp(20px, 5vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 8px 32px rgba(255, 197, 41, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(22px, 6vw, 26px);
+      cursor: pointer;
+      padding: 12px;
+      margin: -12px;
+      border-radius: 16px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(0.92);
+    }
+
+    .tutor-title {
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Main content */
+    .tutor-body {
+      padding: clamp(20px, 5vw, 28px) clamp(16px, 4vw, 24px) clamp(100px, 12vw, 120px);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 140px);
+      gap: clamp(16px, 4vw, 20px);
+    }
+
+    /* Category info header */
+    .category-info {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
+      border-radius: 24px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      margin-bottom: clamp(8px, 2vw, 12px);
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 4vw, 20px);
+      border: 1px solid rgba(255, 197, 41, 0.2);
+    }
+
+    .category-icon {
+      font-size: clamp(36px, 9vw, 44px);
+      width: clamp(60px, 14vw, 70px);
+      height: clamp(60px, 14vw, 70px);
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.4);
+    }
+
+    .category-details {
+      flex: 1;
+    }
+
+    .category-name {
+      font-size: clamp(18px, 4.5vw, 20px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #1A1A1A;
+      letter-spacing: -0.2px;
+    }
+
+    .category-progress {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+    }
+
+    .progress-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .progress-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #F0F0F0;
+      transition: all 0.3s ease;
+    }
+
+    .progress-dot.active {
+      background: #FFC529;
+      transform: scale(1.2);
+      box-shadow: 0 2px 4px rgba(255, 197, 41, 0.4);
+    }
+
+    .progress-dot.completed {
+      background: #52C41A;
+      transform: scale(1.1);
+    }
+
+    /* Chat interface */
+    .chat-section {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 197, 41, 0.1);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(16px, 4vw, 20px);
+      padding-bottom: 16px;
+    }
+
+    .message {
+      display: flex;
+      gap: clamp(12px, 3vw, 16px);
+      animation: messageSlide 0.4s ease-out;
+    }
+
+    @keyframes messageSlide {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.bot {
+      align-self: flex-start;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: clamp(42px, 10vw, 50px);
+      height: clamp(42px, 10vw, 50px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 4.5vw, 22px);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .message.bot .message-avatar {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+    }
+
+    .message.user .message-avatar {
+      background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+      color: white;
+    }
+
+    .message-content {
+      max-width: 80%;
+      min-width: 120px;
+    }
+
+    .message.bot .message-content {
+      background: linear-gradient(135deg, #FFF9E6 0%, #FFF0C4 100%);
+      border-radius: 24px 24px 24px 8px;
+      padding: clamp(16px, 4vw, 20px);
+      border: 1px solid rgba(255, 197, 41, 0.3);
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.2);
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+      color: white;
+      border-radius: 24px 24px 8px 24px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .message-text {
+      font-size: clamp(14px, 3.5vw, 16px);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .message-hint {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #777777;
+      margin-top: 8px;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    /* Input section */
+    .input-section {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 197, 41, 0.1);
+    }
+
+    .input-label {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #555555;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      gap: clamp(12px, 3vw, 16px);
+      margin-bottom: clamp(12px, 3vw, 16px);
+    }
+
+    .tutor-input {
+      flex: 1;
+      border-radius: 20px;
+      border: 2px solid #F0F0F0;
+      background: #FFFFFF;
+      padding: clamp(14px, 3.5vw, 16px) clamp(16px, 4vw, 20px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      outline: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .tutor-input:focus {
+      border-color: #FFC529;
+      box-shadow: 0 0 0 4px rgba(255, 197, 41, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .send-button {
+      background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 0 clamp(18px, 4.5vw, 22px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .send-button:active {
+      background: linear-gradient(135deg, #333333 0%, #1A1A1A 100%);
+      transform: scale(0.96) translateY(1px);
+    }
+
+    .send-button:disabled {
+      background: #CCCCCC;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Hint system */
+    .hint-section {
+      display: none;
+      background: linear-gradient(135deg, #FFFBF0 0%, #FFF5D9 100%);
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      margin-top: clamp(16px, 4vw, 20px);
+      border-left: 6px solid #FFC529;
+      box-shadow: 0 4px 16px rgba(255, 197, 41, 0.2);
+    }
+
+    .hint-header {
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #1A1A1A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-content {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      line-height: 1.5;
+    }
+
+    /* Score and feedback */
+    .score-section {
+      display: none;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 28px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      margin-top: clamp(20px, 5vw, 24px);
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+      border: 1px solid rgba(255, 197, 41, 0.2);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .score-icon {
+      font-size: clamp(48px, 12vw, 56px);
+      margin-bottom: 16px;
+    }
+
+    .score-title {
+      font-size: clamp(18px, 4.5vw, 20px);
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #1A1A1A;
+    }
+
+    .score-value {
+      font-size: clamp(36px, 9vw, 44px);
+      font-weight: 800;
+      color: #FFC529;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 4px rgba(255, 197, 41, 0.3);
+    }
+
+    .score-feedback {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #666666;
+      margin-bottom: clamp(20px, 5vw, 24px);
+      line-height: 1.5;
+    }
+
+    .score-actions {
+      display: flex;
+      gap: clamp(12px, 3vw, 16px);
+    }
+
+    .score-actions button {
+      flex: 1;
+      border-radius: 20px;
+      border: none;
+      height: clamp(48px, 12vw, 52px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Lesson completion */
+    .completion-section {
+      display: none;
+      text-align: center;
+      padding: clamp(48px, 12vw, 64px) clamp(24px, 6vw, 32px);
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF0 100%);
+      border-radius: 24px;
+      margin-top: clamp(20px, 5vw, 24px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 197, 41, 0.2);
+    }
+
+    .completion-icon {
+      font-size: clamp(72px, 18vw, 88px);
+      margin-bottom: clamp(20px, 5vw, 24px);
+    }
+
+    .completion-title {
+      font-size: clamp(22px, 5.5vw, 26px);
+      font-weight: 800;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #1A1A1A;
+    }
+
+    .completion-text {
+      font-size: clamp(15px, 3.8vw, 17px);
+      color: #666666;
+      margin-bottom: clamp(28px, 7vw, 36px);
+      line-height: 1.5;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .typing-dot {
+      width: 10px;
+      height: 10px;
+      background: #FFC529;
+      border-radius: 50%;
+      animation: typingBounce 1.4s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    .typing-text {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #777777;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Action buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #F4F4F4 0%, #E8E8E8 100%);
+      color: #1A1A1A;
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      color: #1A1A1A;
+    }
+
+    .btn-primary:active, .btn-secondary:active, .btn-accent:active {
+      transform: scale(0.96) translateY(1px);
+    }
+
+    /* Enhanced scrollbar */
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: rgba(255, 247, 223, 0.5);
+      border-radius: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(255, 197, 41, 0.5);
+      border-radius: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 197, 41, 0.7);
+    }
+
+    /* Message emphasis */
+    .message-emphasis {
+      font-weight: 700;
+      color: #FF6B00;
+    }
+
+    .message-tip {
+      background: rgba(255, 197, 41, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      border-left: 3px solid #FFC529;
+    }
+
+    /* Learning path indicator */
+    .learning-path {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .path-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 197, 41, 0.3);
+    }
+
+    .path-dot.active {
+      background: #FFC529;
+      transform: scale(1.2);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="tutor-header">
+    <div class="back-button" id="back-button">←</div>
+    <div class="tutor-title" id="page-title">Text Tutoring</div>
+    <div style="width: 50px;"></div> <!-- Spacer for balance -->
+  </div>
+
+  <div class="tutor-body">
+    <!-- Category Info Header -->
+    <div class="category-info" id="category-info">
+      <div class="category-icon" id="category-icon">🌐</div>
+      <div class="category-details">
+        <div class="category-name" id="category-name">Website Prompting</div>
+        <div class="category-progress">
+          <span>Step </span>
+          <span id="current-step">1</span>
+          <span> of </span>
+          <span id="total-steps">4</span>
+          <div class="progress-indicator">
+            <span>Progress: </span>
+            <div class="progress-dots" id="progress-dots">
+              <!-- Progress dots will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Section -->
+    <div class="chat-section" id="chat-section">
+      <div class="chat-messages" id="chat-messages">
+        <div class="message bot">
+          <div class="message-avatar">🤖</div>
+          <div class="message-content">
+            <div class="message-text">Welcome to Text Tutoring! 🎓 I'm excited to guide you through mastering effective prompt engineering. Let's build your skills step by step with practical, hands-on learning.</div>
+          </div>
+        </div>
+      </div>
+      <div class="typing-indicator" id="typing-indicator">
+        <div class="typing-dots">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+        <div class="typing-text">Tutor is crafting your learning experience...</div>
+      </div>
+    </div>
+
+    <!-- Hint Section -->
+    <div class="hint-section" id="hint-section">
+      <div class="hint-header">
+        <span>💡</span>
+        <span>Learning Tip</span>
+      </div>
+      <div class="hint-content" id="hint-content"></div>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-section" id="input-section">
+      <div class="input-label">Share your thoughts or answer:</div>
+      <div class="input-row">
+        <input type="text" class="tutor-input" id="tutor-input" placeholder="Type your response here...">
+        <button class="send-button" id="tutor-send">
+          <span>Send</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Score Section -->
+    <div class="score-section" id="score-section">
+      <div class="score-icon">🎯</div>
+      <div class="score-title">Exercise Complete!</div>
+      <div class="score-value" id="score-value">0/10</div>
+      <div class="score-feedback" id="score-feedback">Your prompt shows good potential!</div>
+      <div class="score-actions">
+        <button class="btn-secondary" id="btn-try-again">
+          <span>🔄</span>
+          <span>Try Again</span>
+        </button>
+        <button class="btn-primary" id="btn-next-lesson">
+          <span>➡️</span>
+          <span>Continue</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Completion Section -->
+    <div class="completion-section" id="completion-section">
+      <div class="completion-icon">🎉</div>
+      <div class="completion-title">Category Complete!</div>
+      <div class="completion-text" id="completion-text">You've mastered the basics of this category. Ready to apply your skills?</div>
+      <div class="score-actions">
+        <button class="btn-secondary" id="btn-review-category">
+          <span>📚</span>
+          <span>Review</span>
+        </button>
+        <button class="btn-accent" id="btn-new-category">
+          <span>🌟</span>
+          <span>New Category</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script>
+  // Enhanced lesson data structure with all categories
+  const categories = {
+    website: {
+      title: "Website Prompting",
+      icon: "🌐",
+      steps: [
+        {
+          question: `Welcome to Website Prompting! 🌐
+
+Let's start by understanding the foundation of effective website content creation. 
+
+When crafting prompts for website content, the most successful approach involves clearly describing the specific page section you need - whether it's a hero section, features list, FAQ, about page, or contact form.
+
+Each section serves a different purpose and requires different information. The hero section needs to capture attention immediately, while FAQ sections need to address common concerns systematically.
+
+What type of website are you planning to create? This will help me understand the context and provide more targeted guidance for your specific needs.`,
+          hint: "Consider the primary purpose of your website. Examples: e-commerce store for selling products, SaaS platform for software services, portfolio website to showcase work, blog for content sharing, corporate site for business information, nonprofit site for cause awareness, or educational platform for learning resources."
+        },
+        {
+          question: `Excellent choice! 🎯 Understanding your website type is crucial for creating relevant content.
+
+Now let's dive deeper into your target audience. Knowing who you're speaking to fundamentally shapes how you communicate. Different audiences respond to different language, tone, and value propositions.
+
+For instance, a technical audience might appreciate detailed specifications, while a general consumer audience might respond better to benefits and emotional appeals. The age group, professional background, technical proficiency, and primary goals of your audience all influence how you should structure your prompts.
+
+Could you tell me more about your ideal website visitors? What are their main characteristics, needs, and what problems are they hoping to solve by visiting your site?`,
+          hint: "Think about demographics (age, location, profession), psychographics (interests, values, lifestyle), and behavioral factors (goals, pain points, browsing habits). The more specific you are about your audience, the more targeted and effective your website content will be."
+        },
+        {
+          question: `Perfect! 🚀 Understanding your audience is half the battle won in effective communication.
+
+Now let's focus on conversion strategy. Every effective website has clear calls-to-action (CTAs) that guide visitors toward your desired outcomes. Whether it's making a purchase, signing up for a newsletter, requesting a demo, downloading content, or simply making contact - each action requires thoughtful prompting.
+
+The key is to make the desired action obvious, easy, and compelling. The language around your CTAs, their placement, and the value proposition all need to work together seamlessly.
+
+What is the primary action you want visitors to take on your website? And what secondary actions might also be valuable?`,
+          hint: "Be specific about the desired outcome. Instead of 'convert,' think 'purchase the premium package,' 'schedule a consultation,' 'download the ebook,' or 'join the waitlist.' Consider the user journey and how different actions might lead toward your ultimate goal."
+        },
+        {
+          question: `Excellent preparation! 🎨 You've laid a strong foundation by defining your website type, target audience, and desired actions.
+
+Now it's time to put everything together into a comprehensive prompt. A great website prompt typically includes:
+• Clear role definition for the AI
+• Specific website type and context
+• Target audience details
+• Desired tone and style
+• Key sections needed
+• Call-to-action requirements
+• Any technical or branding constraints
+
+Let's create your master prompt! Write a complete prompt asking AI to generate content for your website's hero section. Incorporate all the details we've discussed to make it as effective as possible.`,
+          hint: "Structure your prompt with: 1) Role assignment ('You are an expert web copywriter...'), 2) Context ('creating a hero section for a [type] website...'), 3) Audience details ('targeting [description]...'), 4) Requirements ('include a compelling headline, subheadline, and clear CTA...'), 5) Style guidance ('use [tone] and focus on [key benefits]...')"
+        }
+      ],
+      completion: "Congratulations! 🎓 You've mastered the art of website prompting. You now understand how to structure comprehensive prompts that generate effective, conversion-focused web content. Remember: specificity about website type, audience, and desired actions leads to dramatically better results."
+    },
+    marketing: {
+      title: "Marketing Content",
+      icon: "📈",
+      steps: [
+        {
+          question: `Welcome to Marketing Content Creation! 📈
+
+Effective marketing prompts transform how you communicate value to your audience. The most successful marketing content clearly identifies the product or service, understands the target audience deeply, and maintains a consistent tone that resonates.
+
+Marketing isn't just about selling - it's about creating genuine connections, solving problems, and building trust. Each piece of content, whether a social media post, email campaign, or advertisement, needs to serve a specific purpose in your overall marketing strategy.
+
+What specific product or service are you looking to promote? Tell me about its key features and, more importantly, the benefits it provides to users.`,
+          hint: "Be specific about what makes your offering unique. Consider: What problem does it solve? What makes it better than alternatives? What emotional benefits does it provide? Examples: productivity software that saves 5 hours weekly, eco-friendly products that reduce environmental impact, or educational courses that provide career advancement."
+        },
+        {
+          question: `Great! Understanding your product's unique value is essential. 🎯
+
+Now let's focus on your ideal customer. Effective marketing speaks directly to specific people with specific needs, not to a vague 'everyone.' The more precisely you can define your target audience, the more compelling your marketing messages will become.
+
+Different customer segments respond to different messaging. A budget-conscious student has different priorities than a time-pressed executive, even if they're considering the same product.
+
+Who is your ideal customer for this offering? What are their demographics, psychographics, pain points, aspirations, and what ultimately drives their purchasing decisions?`,
+          hint: "Create a detailed customer avatar: Age range, occupation, income level, goals, challenges, values, media consumption habits, and buying triggers. The more vivid your customer picture, the more targeted and effective your marketing content will be."
+        },
+        {
+          question: `Perfect customer understanding! 🚀
+
+Now let's discuss tone and style. The tone of your marketing content should align with both your brand personality and your audience's expectations. A mismatched tone can undermine even the strongest value proposition.
+
+Consider: Should your content be professional and authoritative? Friendly and conversational? Inspirational and motivational? Urgent and action-oriented? The right tone depends on your audience, your product, and the specific marketing channel.
+
+What tone would best resonate with your target audience while accurately representing your brand?`,
+          hint: "Tone options: Professional/formal for B2B services, friendly/casual for consumer apps, inspirational for self-improvement products, urgent for limited-time offers, empathetic for healthcare services, or witty/clever for creative brands. Consider where your content will appear and adjust accordingly."
+        },
+        {
+          question: `Excellent foundation! 🎨 You've defined your product, understood your audience, and established the right tone.
+
+Now let's create a powerful marketing prompt. Great marketing prompts typically include:
+• Clear role assignment (marketing expert, copywriter, etc.)
+• Specific product/service details and unique value
+• Target audience characteristics
+• Desired tone and style
+• Content format and platform
+• Key messaging points
+• Call-to-action requirements
+
+Craft a comprehensive prompt asking AI to create a social media marketing post. Incorporate all the strategic elements we've discussed to maximize engagement and conversions.`,
+          hint: "Structure: 1) Role ('You are a skilled social media marketer...'), 2) Product context ('promoting [product] that helps [audience] achieve [benefit]...'), 3) Audience specifics ('targeting [detailed description]...'), 4) Platform requirements ('Instagram post with engaging caption and hashtags...'), 5) Tone guidance ('use [tone] and highlight [key benefits]...'), 6) Action direction ('include a clear CTA to [desired action]...')"
+        }
+      ],
+      completion: "Marketing mastery achieved! 🎓 You can now craft prompts that generate compelling, targeted marketing content for any audience and platform. Remember: Great marketing connects specific solutions to specific customer needs through resonant messaging."
+    },
+    coding: {
+      title: "Code Generation",
+      icon: "💻",
+      steps: [
+        {
+          question: `Welcome to Code Generation! 💻
+
+Effective coding prompts require precision and clarity. The best results come from specifying the programming language, defining the problem clearly, setting constraints, and providing context about the intended use case.
+
+Whether you're building a full application, creating a specific function, debugging existing code, or learning a new concept, well-structured prompts can dramatically improve your coding efficiency and outcomes.
+
+What programming language or framework are you working with? This helps me understand the syntax requirements and available libraries.`,
+          hint: "Be specific about versions and environments when relevant. Examples: Python 3.9, JavaScript ES6+, React 18, Node.js, HTML/CSS, Swift for iOS, Kotlin for Android, or specific libraries like TensorFlow, Pandas, Express.js, etc."
+        },
+        {
+          question: `Great language choice! 🛠️
+
+Now let's define the coding challenge precisely. Vague requests lead to generic solutions, while specific problem statements generate targeted, effective code.
+
+Consider: What exact functionality do you need to implement? What inputs should the code accept? What outputs should it produce? Are there any specific algorithms, patterns, or approaches you prefer? What edge cases or error conditions should be handled?
+
+Describe the coding problem or feature requirement in as much detail as possible. The more context you provide, the better the solution will fit your needs.`,
+          hint: "Think about: Input parameters and their types, expected return values, performance requirements, memory constraints, error handling needs, specific libraries or frameworks to use/avoid, coding standards to follow, and any integration points with existing code."
+        },
+        {
+          question: `Perfect problem definition! 📝
+
+Now let's discuss the output format. Different coding scenarios require different types of responses. Sometimes you need just the raw code, other times you benefit from explanations, and occasionally you need both with specific formatting.
+
+Consider your current context: Are you learning and need detailed explanations? Are you implementing quickly and prefer concise code? Do you need comments within the code? Should the solution include example usage or tests?
+
+How would you like the AI to structure its response to be most helpful for your specific situation?`,
+          hint: "Output options: Code-only for quick implementation, code-with-comments for clarity, step-by-step explanation for learning, full-function with usage examples, test-included for reliability, or documentation-ready with proper formatting. Consider your expertise level and immediate needs."
+        },
+        {
+          question: `Excellent preparation! 🚀 You've specified the language, defined the problem clearly, and established the ideal output format.
+
+Now let's create a comprehensive coding prompt. Effective coding prompts typically include:
+• Programming language and version
+• Clear problem statement and requirements
+• Input/output specifications
+• Constraints and considerations
+• Desired code structure or patterns
+• Output format preferences
+• Any relevant context or existing code
+
+Craft a detailed prompt asking AI to generate code for your specific task. Include all the technical details and context we've discussed for optimal results.`,
+          hint: "Structure: 1) Language context ('Write [language] code that...'), 2) Problem definition ('solves [specific problem] by [approach]...'), 3) Input/output specs ('takes [inputs] and returns [outputs]...'), 4) Constraints ('must handle [edge cases], use [libraries], avoid [dependencies]...'), 5) Output format ('provide code with [comments/explanations/tests]...'), 6) Additional context ('this will be used for [purpose] in [environment]...')"
+        }
+      ],
+      completion: "Code generation mastery achieved! 🎓 You can now craft precise prompts that generate efficient, well-documented code for any programming task. Remember: Specific requirements and clear context lead to production-ready solutions."
+    },
+    general: {
+      title: "General Prompting",
+      icon: "🌟",
+      steps: [
+        {
+          question: `Welcome to General Prompting! 🌟
+
+Mastering general prompts gives you the foundation for effective AI communication across any domain. The key is providing clear context, specific requirements, and understanding your desired output format.
+
+General prompts work best when you clearly define the task, specify the audience, and indicate the level of detail needed. This applies whether you're writing emails, creating content, analyzing data, or any other task.
+
+What specific task do you want the AI to help you with today? Be as clear as possible about what you're trying to accomplish.`,
+          hint: "Think about the end goal: Are you writing a business email? Creating a study guide? Analyzing data? Brainstorming ideas? Planning a project? The more specific your task description, the better the AI can assist you."
+        },
+        {
+          question: `Excellent! Understanding the task is the first step to effective prompting. 🎯
+
+Now let's consider your audience. The same information presented to different audiences requires completely different approaches. A technical explanation for engineers differs from a simplified version for customers, even when covering the same topic.
+
+Who will be reading or using the output from this AI interaction? Understanding your audience helps tailor the content appropriately.`,
+          hint: "Consider: Is this for personal use? For colleagues? For customers? For students? For executives? The audience affects complexity, tone, terminology, and depth of explanation needed."
+        },
+        {
+          question: `Perfect audience awareness! 🚀
+
+Now let's discuss the output format and detail level. Different situations call for different types of responses - from quick bullet points to comprehensive explanations, from formal reports to casual conversations.
+
+What format would be most useful for your needs? And how detailed should the response be? Consider your use case and what will be most helpful for you.`,
+          hint: "Format options: Paragraph explanation, bullet points, step-by-step guide, table format, conversational response, formal report, summary, or detailed analysis. Detail level: Quick overview, comprehensive explanation, or something in between."
+        },
+        {
+          question: `Excellent preparation! 🎨 You've defined your task, understood your audience, and established the ideal output format.
+
+Now let's create a comprehensive general prompt. Effective general prompts typically include:
+• Clear task description and context
+• Target audience information
+• Desired output format and detail level
+• Any specific requirements or constraints
+• Tone and style preferences
+• Examples or templates if relevant
+
+Craft a complete prompt that incorporates all these elements for your specific task. Make it as clear and actionable as possible.`,
+          hint: "Structure: 1) Task context ('I need help with [specific task]...'), 2) Audience ('This will be used by [audience description]...'), 3) Format requirements ('Please provide [format] with [detail level]...'), 4) Specific needs ('Include [specific elements] and avoid [undesired elements]...'), 5) Additional context ('The purpose is [goal] and I need it for [use case]...')"
+        }
+      ],
+      completion: "General prompting mastery achieved! 🎓 You can now craft effective prompts for any AI task. Remember: Clear task definition + audience awareness + format specification = optimal results across all domains."
+    },
+    creative: {
+      title: "Creative Writing",
+      icon: "✍️",
+      steps: [
+        {
+          question: `Welcome to Creative Writing! ✍️
+
+Creative writing prompts thrive on specificity and inspiration. The best creative prompts provide clear genre direction, establish tone and style, define characters or voice, and set the desired emotional impact.
+
+Whether you're writing stories, poetry, scripts, or creative content, well-crafted prompts can unlock incredible creativity and produce engaging, original work.
+
+What type of creative writing are you interested in? This could be fiction, poetry, screenwriting, creative non-fiction, or any other form of imaginative writing.`,
+          hint: "Creative writing forms: Short stories, novels, poetry, screenplays, play scripts, creative essays, flash fiction, fan fiction, children's stories, or experimental writing. Each form has different conventions and requirements."
+        },
+        {
+          question: `Wonderful choice! 🎭 Creative writing comes alive through specific elements and emotional resonance.
+
+Now let's explore the core elements of your creative piece. Great creative writing typically involves characters (or voice), setting, conflict, and emotional journey. Even in poetry or micro-fiction, these elements create depth and engagement.
+
+What are the key elements you want to include in your creative work? Think about characters, setting, mood, themes, or any specific inspiration you'd like to incorporate.`,
+          hint: "Consider: Main characters and their traits, setting (time and place), central conflict or challenge, themes you want to explore, mood or atmosphere, inspiration sources, or any specific plot points you have in mind."
+        },
+        {
+          question: `Excellent creative foundation! 🌈
+
+Now let's focus on style and voice. Creative writing's power comes from its unique voice and stylistic choices. The same story can feel completely different depending on whether it's told in first-person intimate voice, third-person omniscient, poetic language, or conversational tone.
+
+What style and voice would best serve your creative vision? Consider narrative perspective, language style, pacing, and the overall reading experience you want to create.`,
+          hint: "Style options: First-person intimate, third-person limited, third-person omniscient, epistolary (letters/diary), stream-of-consciousness, poetic, lyrical, minimalist, descriptive, or dialogue-heavy. Voice can be formal, casual, humorous, solemn, mysterious, or any combination that fits your vision."
+        },
+        {
+          question: `Perfect creative preparation! 🎨 You've defined your writing form, established key elements, and chosen your stylistic approach.
+
+Now let's create a comprehensive creative writing prompt. Effective creative prompts typically include:
+• Clear genre and form specification
+• Key elements (characters, setting, conflict, themes)
+• Style and voice preferences
+• Desired length and structure
+• Emotional tone and impact goals
+• Any specific constraints or inspirations
+
+Craft a detailed prompt that will inspire unique, engaging creative writing. Include all the artistic elements we've discussed.`,
+          hint: "Structure: 1) Genre context ('Write a [genre] piece that...'), 2) Core elements ('features [character description] in [setting] facing [conflict]...'), 3) Style guidance ('use [style] with [voice] that creates [mood]...'), 4) Specific requirements ('include [elements] and explore [themes]...'), 5) Creative constraints ('aim for [length] with [structure] that evokes [emotion]...')"
+        }
+      ],
+      completion: "Creative writing mastery achieved! 🎓 You can now craft prompts that inspire beautiful, original creative works across all genres and styles. Remember: Specific elements + clear voice + emotional intent = powerful creative writing."
+    },
+    business: {
+      title: "Business & Strategy",
+      icon: "💼",
+      steps: [
+        {
+          question: `Welcome to Business & Strategy! 💼
+
+Effective business prompts require clear problem definition, context about your industry and market position, specific goals, and constraints. Business-focused AI assistance can help with strategy, planning, analysis, and decision-making across all business functions.
+
+Whether you're developing business plans, analyzing markets, creating strategies, or solving operational challenges, well-structured prompts produce actionable business insights.
+
+What specific business challenge or opportunity are you addressing? Clearly define the business problem you want to solve.`,
+          hint: "Business areas: Strategic planning, market analysis, business development, operational efficiency, financial planning, marketing strategy, product development, competitive analysis, risk management, or organizational design."
+        },
+        {
+          question: `Excellent business focus! 📊 Context is crucial in business strategy. The same solution applied in different industries or market conditions can produce completely different results.
+
+Now let's understand your business context. Your industry, market position, competitive landscape, and organizational capabilities all shape what strategies will be effective for your specific situation.
+
+What is your business context? Include information about your industry, market position, key competitors, and any relevant market conditions.`,
+          hint: "Context elements: Industry sector, company size, market position (leader, challenger, niche), target market, competitive landscape, regulatory environment, technological trends, and organizational strengths/weaknesses."
+        },
+        {
+          question: `Perfect context setting! 🎯 Business solutions must be practical and actionable within your specific constraints.
+
+Now let's define your constraints and resources. Every business operates within limitations - budget, time, personnel, technology, regulatory requirements, or market conditions. Understanding these constraints ensures the solutions are actually implementable.
+
+What are your key constraints and available resources? Consider budget, timeline, team capabilities, technology infrastructure, and any other limitations or advantages.`,
+          hint: "Constraints to consider: Budget limitations, timeline urgency, team size and skills, technology capabilities, regulatory requirements, stakeholder expectations, resource availability, and implementation capacity."
+        },
+        {
+          question: `Excellent business analysis! 🚀 You've defined your challenge, understood your context, and identified your constraints.
+
+Now let's create a comprehensive business strategy prompt. Effective business prompts typically include:
+• Clear business problem or objective
+• Industry and market context
+• Constraints and resource limitations
+• Desired outcomes and success metrics
+• Stakeholder considerations
+• Implementation feasibility requirements
+
+Craft a detailed prompt that will generate actionable business strategies or solutions tailored to your specific situation.`,
+          hint: "Structure: 1) Problem context ('Develop a strategy for [business challenge] in [industry]...'), 2) Market position ('As a [company type] competing against [competitors]...'), 3) Constraints ('With [constraints] and [resources] available...'), 4) Success criteria ('Aiming to achieve [goals] measured by [metrics]...'), 5) Implementation needs ('Provide [format] that considers [stakeholders] and is feasible within [timeline/budget]...')"
+        }
+      ],
+      completion: "Business strategy mastery achieved! 🎓 You can now craft prompts that generate insightful, actionable business strategies and solutions. Remember: Clear problem + context awareness + constraint understanding = practical business value."
+    },
+    research: {
+      title: "Research & Analysis",
+      icon: "🔍",
+      steps: [
+        {
+          question: `Welcome to Research & Analysis! 🔍
+
+Effective research prompts require clear focus, defined scope, and specific analysis requirements. Whether you're conducting academic research, market analysis, competitive intelligence, or investigative work, well-structured prompts produce comprehensive, reliable insights.
+
+The foundation of great research is specificity - knowing exactly what you're looking for prevents overwhelming results and ensures relevance.
+
+What is the main topic or question you're researching? Be as specific as possible about your research focus and objectives.`,
+          hint: "Define your research scope: Is this a broad literature review, targeted data analysis, competitive market study, trend analysis, or case study? Include key variables, time frames, and geographic focus to narrow the scope effectively."
+        },
+        {
+          question: `Excellent research focus! 📚 Now that we have your core topic, let's define the type of analysis you need.
+
+Different research questions require different analytical approaches. A historical review needs chronological synthesis, while a quantitative study requires statistical analysis. Understanding your analytical needs ensures the AI provides the right depth and methodology.
+
+What type of analysis are you planning to conduct on this topic? Consider the methods, data types, and output format that will best serve your research goals.`,
+          hint: "Analysis types: Literature review/synthesis, quantitative data analysis, qualitative thematic analysis, comparative case studies, trend forecasting, SWOT analysis, meta-analysis, or content analysis. Specify primary/secondary sources and any methodological preferences."
+        },
+        {
+          question: `Perfect analytical approach! 🎯 Research quality depends heavily on its intended purpose and application.
+
+Understanding how the research will be used shapes everything from depth of analysis to presentation format. Academic research might need rigorous citations and theoretical framing, while business research prioritizes actionable recommendations.
+
+What is the primary purpose of this research? How will the results be applied or disseminated?`,
+          hint: "Purposes: Academic publication/thesis, business decision-making, policy development, personal knowledge building, market entry strategy, product development, or educational curriculum. Consider stakeholders, timelines, and success criteria for your research."
+        },
+        {
+          question: `Excellent strategic thinking! 🚀 You've defined your research topic, analytical approach, and application context.
+
+Now let's craft a comprehensive research prompt. Effective research prompts typically include:
+• Clear research question and objectives
+• Specific scope, sources, and time frame
+• Analytical methodology and approach
+• Output format and depth requirements
+• Citation and verification standards
+• Any ethical or practical constraints
+
+Create a detailed prompt that will generate thorough, well-structured research output tailored to your specific needs.`,
+          hint: "Structure: 1) Research context ('Conduct research on [topic] focusing on [objectives]...'), 2) Scope definition ('Cover [time frame/geography/sources] excluding [irrelevant areas]...'), 3) Methodology ('Use [analytical approach] with [data types/sources]...'), 4) Output specs ('Provide [format] including [sections/elements] with [citation style]...'), 5) Application context ('This research will support [purpose] requiring [actionable insights/verification]...')"
+        }
+      ],
+      completion: "Research & analysis mastery achieved! 🎓 You can now craft prompts that generate comprehensive, reliable research across academic, business, and personal domains. Remember: Specific focus + clear methodology + defined purpose = actionable insights."
+    },
+    education: {
+      title: "Education & Training",
+      icon: "🎓",
+      steps: [
+        {
+          question: `Welcome to Education & Training! 🎓
+
+Effective educational prompts require clear learning objectives, audience understanding, and appropriate instructional design. Whether you're creating lesson plans, training materials, assessments, or study guides, well-structured prompts produce engaging, effective learning experiences.
+
+The foundation of great educational content is alignment between objectives, content, and assessment.
+
+What subject, topic, or skill are you planning to teach? Define your core learning objectives and the key competencies you want learners to master.`,
+          hint: "Be specific about learning outcomes: Knowledge acquisition, skill development, attitude change, or critical thinking enhancement. Examples: 'Teach Python basics to beginners' or 'Develop leadership training for mid-level managers' with measurable objectives like 'write simple functions' or 'lead team meetings effectively'."
+        },
+        {
+          question: `Excellent learning focus! 📖 Understanding your learners is crucial for effective instructional design.
+
+Different learner groups have different needs, prior knowledge levels, learning styles, and motivational factors. Tailoring content to your audience ensures higher engagement and retention.
+
+Who are your target learners? Consider their background knowledge, learning preferences, goals, challenges, and any special considerations.`,
+          hint: "Learner profile: Age group, prior experience, learning styles (visual, auditory, kinesthetic), motivation levels, group size, access to technology, and any accommodations needed. This informs content complexity, examples used, and interactive elements."
+        },
+        {
+          question: `Perfect audience awareness! 👥 Now let's design the delivery format.
+
+Educational content can take many forms, each suited to different learning objectives and audiences. Lectures work for knowledge transmission, while interactive activities build skills through practice.
+
+What instructional format will best serve your learning objectives and audience? Consider the balance between content delivery, practice opportunities, and assessment.`,
+          hint: "Formats: Lecture/slides, interactive workshops, e-learning modules, flipped classroom materials, gamified lessons, case studies, simulations, or self-paced guides. Consider time constraints, resources available, and desired learner interaction levels."
+        },
+        {
+          question: `Excellent design thinking! 🎨 You've defined your content, understood your learners, and chosen the right delivery format.
+
+Now let's create a comprehensive educational prompt. Effective educational prompts typically include:
+• Clear learning objectives and outcomes
+• Target learner characteristics and needs
+• Instructional format and structure
+• Content depth and scaffolding
+• Assessment and feedback mechanisms
+• Engagement strategies and examples
+
+Craft a detailed prompt that will generate complete, engaging educational materials tailored to your teaching scenario.`,
+          hint: "Structure: 1) Objective context ('Create [format] to teach [topic/skill] achieving [objectives]...'), 2) Audience specifics ('For [learner description] with [prior knowledge/needs]...'), 3) Structure requirements ('Include [sections/elements] with [progression/scaffolding]...'), 4) Engagement methods ('Incorporate [activities/examples/assessments] to maintain [engagement]...'), 5) Delivery considerations ('Suitable for [setting/time] with [resources available]...')"
+        }
+      ],
+      completion: "Education & training mastery achieved! 🎓 You can now craft prompts that generate effective, learner-centered educational materials. Remember: Clear objectives + audience focus + engaging format = transformative learning experiences."
+    },
+    technical: {
+      title: "Technical Writing",
+      icon: "📋",
+      steps: [
+        {
+          question: `Welcome to Technical Writing! 📋
+
+Effective technical prompts require precise topic definition, clear audience analysis, and specific documentation requirements. Whether you're creating user manuals, API references, troubleshooting guides, or system specifications, well-structured prompts produce clear, accurate technical communication.
+
+The key to great technical writing is balancing completeness with accessibility.
+
+What specific technical topic, product, system, or process are you documenting? Provide context about its complexity and primary use cases.`,
+          hint: "Topic specifics: Software application, hardware device, API/service, workflow process, scientific method, or engineering system. Include key features, user interactions, and any domain-specific terminology that needs explanation."
+        },
+        {
+          question: `Excellent technical focus! 🔧 Now let's define your audience's technical proficiency.
+
+Technical writing must be calibrated to the reader's knowledge level. Beginners need foundational explanations and glossaries, while experts prefer concise references and advanced considerations.
+
+Who is your primary audience for this documentation? What is their technical background and what level of detail will be most helpful?`,
+          hint: "Audience levels: Complete beginners (need basics explained), intermediate users (familiar with fundamentals), advanced practitioners (need optimization details), or mixed audiences (need tiered content). Consider their goals, pain points, and preferred learning paths."
+        },
+        {
+          question: `Perfect audience calibration! 📖 Technical documentation serves specific purposes within the user journey.
+
+Different documentation types support different needs: User manuals guide task completion, API docs enable integration, troubleshooting guides solve problems, and specifications define requirements.
+
+What type of technical documentation are you creating? How will it fit into the overall user support ecosystem?`,
+          hint: "Documentation types: User guides/manuals, API/reference documentation, troubleshooting/FAQ, installation/setup guides, release notes, architecture specifications, or compliance documentation. Consider integration with other resources like video tutorials or support portals."
+        },
+        {
+          question: `Excellent documentation strategy! 🚀 You've defined your technical topic, understood your audience, and chosen the right documentation type.
+
+Now let's create a comprehensive technical writing prompt. Effective technical prompts typically include:
+• Precise topic and scope definition
+• Audience knowledge level and needs
+• Documentation type and structure
+• Clarity and accessibility requirements
+• Visual and formatting specifications
+• Verification and accuracy standards
+
+Craft a detailed prompt that will generate clear, professional technical documentation for your specific needs.`,
+          hint: "Structure: 1) Topic context ('Create [type] documentation for [technical topic/system]...'), 2) Audience specifics ('Targeted at [level] users who need [guidance/purpose]...'), 3) Structure requirements ('Organize as [sections/flow] with [navigation aids]...'), 4) Style guidelines ('Use clear, concise language with [examples/diagrams] for complex concepts...'), 5) Quality standards ('Ensure accuracy, include [glossary/FAQs], and follow [style guide]...')"
+        }
+      ],
+      completion: "Technical writing mastery achieved! 🎓 You can now craft prompts that generate precise, user-friendly technical documentation. Remember: Audience calibration + clear structure + accessibility focus = effective technical communication."
+    },
+    productivity: {
+      title: "Productivity & Planning",
+      icon: "⏱️",
+      steps: [
+        {
+          question: `Welcome to Productivity & Planning! ⏱️
+
+Effective productivity prompts require clear task definition, realistic constraints, and practical implementation strategies. Whether you're planning projects, creating workflows, building habits, or optimizing time management, well-structured prompts produce actionable systems.
+
+The foundation of great productivity tools is specificity about goals and realistic assessment of constraints.
+
+What specific task, project, or productivity challenge are you looking to address? Define the scope and desired outcomes clearly.`,
+          hint: "Task types: Project planning, daily/weekly scheduling, habit building, workflow optimization, meeting management, goal setting, or decision-making frameworks. Include key deliverables, stakeholders, and success criteria."
+        },
+        {
+          question: `Excellent focus! 📅 Understanding your constraints is crucial for creating practical productivity solutions.
+
+Every productivity system must work within real-world limitations. Time availability, energy levels, resource access, and competing priorities all shape what approaches will actually be sustainable.
+
+What are your primary constraints and available resources for this productivity challenge? Be honest about what’s realistically achievable.`,
+          hint: "Constraints: Time availability (hours per day/week), energy patterns (peak productivity times), resource limitations (tools, budget, support), competing priorities, skill gaps, and environmental factors. Resources: Available tools, team support, existing habits, and motivational factors."
+        },
+        {
+          question: `Perfect realistic assessment! 🎯 Now let's choose the right planning format for your needs.
+
+Different productivity challenges require different tools. To-do lists work for simple tasks, while Gantt charts suit complex projects. The format should match both your brain's preferred structure and the task's complexity.
+
+What planning or productivity format would work best for your situation? Consider how you'll actually use and maintain the system.`,
+          hint: "Formats: To-do lists/checklists, calendars/schedules, Kanban boards, Eisenhower matrices, Pomodoro timers, project charters, habit trackers, or mind maps. Consider digital vs. analog, individual vs. team, and maintenance requirements."
+        },
+        {
+          question: `Excellent system design! 🚀 You've defined your productivity challenge, understood your constraints, and chosen the right format.
+
+Now let's create a comprehensive productivity prompt. Effective productivity prompts typically include:
+• Clear task/project definition and objectives
+• Realistic constraints and resource assessment
+• Chosen format and implementation structure
+• Motivation and accountability mechanisms
+• Progress tracking and adjustment strategies
+• Sustainability considerations
+
+Craft a detailed prompt that will generate a complete, actionable productivity plan tailored to your specific needs.`,
+          hint: "Structure: 1) Challenge context ('Create [format] for [task/project] achieving [objectives]...'), 2) Constraints ('Considering [time/energy/resources] limitations and [priorities]...'), 3) Structure requirements ('Include [sections/elements] with [prioritization/visual aids]...'), 4) Implementation support ('Add [motivation/tracking] features for [sustainability]...'), 5) Review mechanisms ('Include [adjustment/review] processes for ongoing optimization...')"
+        }
+      ],
+      completion: "Productivity & planning mastery achieved! 🎓 You can now craft prompts that generate sustainable, effective productivity systems. Remember: Realistic constraints + right format + built-in flexibility = lasting results."
+    },
+    email: {
+      title: "Email Writing",
+      icon: "✉️",
+      steps: [
+        {
+          question: `Welcome to Email Writing! ✉️
+
+Effective email prompts require clear purpose definition, audience understanding, and strategic structure. Whether you're writing sales emails, customer support responses, internal communications, or marketing newsletters, well-structured prompts produce professional, persuasive messages.
+
+The key to great email writing is alignment between objective, audience expectations, and compelling calls to action.
+
+What is the primary purpose of the email you're planning to write? Define the key objective and desired outcome.`,
+          hint: "Email purposes: Sales pitches/proposals, customer support/inquiries, internal updates/announcements, marketing newsletters, follow-ups, invitations, or feedback requests. Include specific goals like 'schedule a meeting' or 'resolve a complaint'."
+        },
+        {
+          question: `Excellent objective clarity! 📧 Now let's understand your recipient.
+
+Email effectiveness depends heavily on the relationship and expectations of the person receiving it. A C-level executive expects concise, data-driven communication, while a customer service interaction requires empathy and clarity.
+
+Who is the recipient of this email? What is your relationship with them, and what communication style do they prefer?`,
+          hint: "Recipient profile: Role/position, relationship (colleague, client, superior, customer), communication preferences (formal/informal, detailed/concise), context (first contact, ongoing relationship, crisis situation), and cultural considerations."
+        },
+        {
+          question: `Perfect audience awareness! 🎯 Emails live or die by their calls to action. A vague 'let me know' gets ignored, while a specific 'reply by Friday with your availability' drives response.
+
+Your CTA should be clear, actionable, and aligned with your email's objective. Consider timing, ease of response, and any supporting elements that make action more likely.
+
+What specific action do you want the recipient to take? How can you make that action as frictionless as possible?`,
+          hint: "CTA types: Schedule a meeting/call, provide feedback/approval, make a purchase/registration, share information/resources, confirm receipt/understanding, or escalate/transfer. Include supporting elements like calendar links, templates, or clear next steps."
+        },
+        {
+          question: `Excellent strategic thinking! 🚀 You've defined your email purpose, understood your recipient, and crafted a strong call to action.
+
+Now let's create a comprehensive email writing prompt. Effective email prompts typically include:
+• Clear purpose and objective
+• Recipient profile and relationship context
+• Email structure and flow
+• Tone and style guidelines
+• Compelling subject line strategies
+• Strong CTA with supporting elements
+
+Craft a detailed prompt that will generate a complete, professional email ready for your specific scenario.`,
+          hint: "Structure: 1) Purpose context ('Write an email [purpose] to [recipient type] achieving [objective]...'), 2) Recipient specifics ('Addressed to [description] expecting [style/response]...'), 3) Structure requirements ('Include [sections: greeting/body/CTA/closing] with [length/flow]...'), 4) Style guidance ('Use [tone] with [personalization/elements] and compelling subject line...'), 5) Action focus ('End with clear CTA: [specific action] supported by [tools/links]...')"
+        }
+      ],
+      completion: "Email writing mastery achieved! 🎓 You can now craft prompts that generate professional, persuasive emails for any business or personal scenario. Remember: Clear purpose + recipient focus + actionable CTA = effective communication."
+    },
+    social: {
+      title: "Social Media",
+      icon: "📱",
+      steps: [
+        {
+          question: `Welcome to Social Media Content! 📱
+
+Effective social media prompts require platform-specific understanding, clear engagement goals, and audience resonance. Each platform has unique formats, audience behaviors, and success metrics that shape content creation.
+
+The foundation of great social content is alignment between platform capabilities, audience expectations, and your strategic objectives.
+
+Which social media platform are you creating content for? Understanding platform-specific requirements is crucial for optimal results.`,
+          hint: "Platforms: Instagram (visual storytelling), Twitter/X (conversational insights), LinkedIn (professional networking), Facebook (community building), TikTok (short-form entertainment), YouTube (long-form education), or Pinterest (inspirational curation). Consider audience demographics and content formats for each."
+        },
+        {
+          question: `Excellent platform choice! 🌐 Now let's define your content objectives.
+
+Social media success requires clear goals. Are you building brand awareness, driving website traffic, generating leads, fostering community engagement, or promoting specific events/products? Different goals require different content strategies and success metrics.
+
+What are the primary objectives for this social media content? How will you measure success?`,
+          hint: "Objectives: Awareness (reach/impressions), engagement (likes/comments/shares), conversions (clicks/sign-ups/sales), community building (follower growth/conversations), or education (views/completions). Include specific KPIs and target audience behaviors."
+        },
+        {
+          question: `Perfect strategic clarity! 🎯 Social media audiences are diverse and platform-specific. Understanding your target demographic's interests, behaviors, pain points, and content preferences ensures resonance and engagement.
+
+Who is your ideal audience on this platform? What content formats and messaging styles will capture their attention and encourage interaction?`,
+          hint: "Audience profile: Demographics (age, location, profession), interests/hobbies, platform behaviors (scroll time, preferred content types), pain points/challenges, and motivational triggers. Consider how they discover and engage with content on this specific platform."
+        },
+        {
+          question: `Excellent audience understanding! 🚀 You've chosen your platform, defined objectives, and profiled your audience.
+
+Now let's create a comprehensive social media prompt. Effective social prompts typically include:
+• Platform-specific format and constraints
+• Clear objectives and success metrics
+• Target audience characteristics and preferences
+• Content structure and visual requirements
+• Engagement strategies and CTAs
+• Hashtag and timing considerations
+
+Craft a detailed prompt that will generate engaging, platform-optimized social media content for your goals.`,
+          hint: "Structure: 1) Platform context ('Create [content type] for [platform] targeting [objectives]...'), 2) Audience specifics ('Resonating with [demographic/behaviors] who engage with [content styles]...'), 3) Format requirements ('[Length/visuals/hashtags] optimized for [platform algorithms]...'), 4) Engagement focus ('Include [hooks/CTAs/questions] to drive [interactions]...'), 5) Strategy elements ('Align with [posting schedule/series] and measure [KPIs]...')"
+        }
+      ],
+      completion: "Social media mastery achieved! 🎓 You can now craft prompts that generate platform-optimized, audience-resonant social content. Remember: Platform fit + clear objectives + engagement focus = viral potential."
+    },
+    academic: {
+      title: "Academic Writing",
+      icon: "📝",
+      steps: [
+        {
+          question: `Welcome to Academic Writing! 📝
+
+Effective academic prompts require clear genre understanding, precise topic definition, and rigorous methodological framing. Whether you're writing essays, research papers, literature reviews, theses, or case studies, well-structured prompts produce scholarly, well-supported arguments.
+
+The foundation of great academic writing is alignment between research question, evidence, and scholarly conversation.
+
+What type of academic writing are you working on? Define the genre, length requirements, and primary argumentative focus.`,
+          hint: "Academic genres: Argumentative essays, research papers, literature reviews, case studies, thesis chapters, annotated bibliographies, book reviews, or conference papers. Include word count, deadline, and target publication venue if applicable."
+        },
+        {
+          question: `Excellent genre clarity! 📚 Now let's define your research question and scope.
+
+Academic writing lives or dies by the precision of its central question. A focused, answerable research question guides literature selection, analysis, and argumentation. Scope definition prevents mission creep and ensures depth over breadth.
+
+What is your main research question or thesis statement? How would you define the scope and boundaries of your investigation?`,
+          hint: "Research question characteristics: Specific, measurable, achievable, relevant, time-bound (SMART). Include key variables, theoretical framework, geographic/temporal scope, and any methodological boundaries. Avoid overly broad questions that can't be meaningfully addressed."
+        },
+        {
+          question: `Perfect research focus! 🎯 Academic integrity requires proper citation practices that align with your discipline and publication venue.
+
+Different fields and journals have preferred citation styles that affect formatting, in-text references, and bibliography structure. Choosing the right style ensures your work meets scholarly expectations.
+
+What citation style are you required to use for this academic writing? Are there any additional formatting or style guide requirements?`,
+          hint: "Common styles: APA (social sciences), MLA (humanities), Chicago (history/literature), IEEE (engineering), Harvard (business), or Vancouver (medicine). Consider journal-specific guidelines, software tools (Zotero, EndNote), and any discipline-specific conventions."
+        },
+        {
+          question: `Excellent scholarly preparation! 🚀 You've defined your academic genre, focused your research question, and established citation requirements.
+
+Now let's create a comprehensive academic writing prompt. Effective academic prompts typically include:
+• Clear genre and structural requirements
+• Precise research question and scope
+• Citation style and source requirements
+• Argumentative structure and evidence standards
+• Voice, tone, and rhetorical considerations
+• Revision and peer review criteria
+
+Craft a detailed prompt that will generate rigorous, well-supported academic writing for your specific project.`,
+          hint: "Structure: 1) Genre context ('Write a [type] addressing [research question] within [scope]...'), 2) Structural requirements ('Follow [style guide] with [sections: intro/literature/methods/analysis/conclusion]...'), 3) Evidence standards ('Support claims with [number/type] of peer-reviewed sources using [citation style]...'), 4) Rhetorical focus ('Maintain [academic voice] engaging [scholarly conversation] through [methods]...'), 5) Quality criteria ('Ensure [originality/rigor/coherence] suitable for [audience/venue]...')"
+        }
+      ],
+      completion: "Academic writing mastery achieved! 🎓 You can now craft prompts that generate rigorous, publication-ready scholarly work. Remember: Focused question + rigorous evidence + proper citation = credible academic contribution."
+    }
+  };
+
+  // App state
+  let currentCategory = null;
+  let currentStep = 0;
+  let userProgress = {};
+  let currentScore = 0;
+
+  // DOM elements
+  const pageTitle = document.getElementById('page-title');
+  const categoryInfo = document.getElementById('category-info');
+  const categoryIcon = document.getElementById('category-icon');
+  const categoryName = document.getElementById('category-name');
+  const currentStepElement = document.getElementById('current-step');
+  const totalStepsElement = document.getElementById('total-steps');
+  const progressDots = document.getElementById('progress-dots');
+  const chatMessages = document.getElementById('chat-messages');
+  const tutorInput = document.getElementById('tutor-input');
+  const tutorSend = document.getElementById('tutor-send');
+  const hintSection = document.getElementById('hint-section');
+  const hintContent = document.getElementById('hint-content');
+  const scoreSection = document.getElementById('score-section');
+  const scoreValue = document.getElementById('score-value');
+  const scoreFeedback = document.getElementById('score-feedback');
+  const completionSection = document.getElementById('completion-section');
+  const completionText = document.getElementById('completion-text');
+  const typingIndicator = document.getElementById('typing-indicator');
+  const backButton = document.getElementById('back-button');
+
+  // Initialize the page
+  function initializePage() {
+    // Get category from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const category = urlParams.get('category');
+    
+    if (category && categories[category]) {
+      currentCategory = category;
+      loadProgress();
+      startCategory();
+    } else {
+      // Fallback for direct access: use first category and warn in console
+      if (Object.keys(categories).length > 0) {
+        currentCategory = Object.keys(categories)[0];
+        console.warn(`No category specified in URL. Defaulting to '${currentCategory}' for testing. Use ?category=${currentCategory} for proper flow.`);
+        loadProgress();
+        startCategory();
+      } else {
+        // True error
+        alert('No categories available. Redirecting to main page.');
+        window.location.href = 'tutor.html';
+      }
+    }
+  }
+
+  // Load user progress from localStorage
+  function loadProgress() {
+    const saved = localStorage.getItem('promptvault_tutor_progress');
+    userProgress = saved ? JSON.parse(saved) : {};
+    
+    // Initialize progress for category if not exists
+    if (!userProgress[currentCategory]) {
+      userProgress[currentCategory] = { completed: false, currentStep: 0, score: 0 };
+    }
+    
+    currentStep = userProgress[currentCategory].currentStep || 0;
+  }
+
+  // Save progress to localStorage
+  function saveProgress() {
+    localStorage.setItem('promptvault_tutor_progress', JSON.stringify(userProgress));
+  }
+
+  // Start a category
+  function startCategory() {
+    if (!currentCategory || !categories[currentCategory]) return;
+    
+    const category = categories[currentCategory];
+    
+    // Update UI
+    pageTitle.textContent = `Text Tutoring - ${category.title}`;
+    categoryIcon.textContent = category.icon;
+    categoryName.textContent = category.title;
+    totalStepsElement.textContent = category.steps.length;
+    
+    // Update progress dots
+    updateProgressDots();
+    
+    // Clear chat and show welcome message
+    chatMessages.innerHTML = '';
+    scoreSection.style.display = 'none';
+    completionSection.style.display = 'none';
+    hintSection.style.display = 'none';
+    
+    // Show category introduction
+    addMessage(`Welcome to ${category.title}! ${category.icon} I'm excited to guide you through ${category.steps.length} comprehensive learning steps. Each step builds upon the previous one to ensure you master this skill completely.`, 'bot');
+    
+    // Show current step or start from beginning
+    if (currentStep >= category.steps.length) {
+      showCompletion();
+    } else {
+      setTimeout(() => {
+        showStep(currentStep);
+      }, 1500);
+    }
+  }
+
+  // Update progress dots
+  function updateProgressDots() {
+    const category = categories[currentCategory];
+    if (!category) return;
+    
+    let dotsHtml = '';
+    for (let i = 0; i < category.steps.length; i++) {
+      let dotClass = 'progress-dot';
+      if (i < currentStep) {
+        dotClass += ' completed';
+      } else if (i === currentStep) {
+        dotClass += ' active';
+      }
+      dotsHtml += `<div class="${dotClass}"></div>`;
+    }
+    progressDots.innerHTML = dotsHtml;
+    currentStepElement.textContent = currentStep + 1;
+  }
+
+  // Show current step
+  function showStep(stepIndex) {
+    const step = categories[currentCategory].steps[stepIndex];
+    if (!step) return;
+    
+    // Update progress display
+    updateProgressDots();
+    
+    // Show typing indicator
+    showTyping();
+    
+    // Simulate typing delay based on message length
+    const typingTime = Math.min(3000, step.question.length * 30);
+    
+    setTimeout(() => {
+      hideTyping();
+      addMessage(step.question, 'bot');
+      
+      // Show hint after a delay
+      setTimeout(() => {
+        if (step.hint) {
+          hintContent.textContent = step.hint;
+          hintSection.style.display = 'block';
+        }
+      }, 1500);
+    }, typingTime);
+  }
+
+  // Add message to chat
+  function addMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    
+    const avatar = sender === 'bot' ? '🤖' : '👤';
+    
+    messageDiv.innerHTML = `
+      <div class="message-avatar">${avatar}</div>
+      <div class="message-content">
+        <div class="message-text">${text}</div>
+      </div>
+    `;
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Show typing indicator
+  function showTyping() {
+    typingIndicator.style.display = 'flex';
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Hide typing indicator
+  function hideTyping() {
+    typingIndicator.style.display = 'none';
+  }
+
+  // Handle user response
+  function handleUserResponse() {
+    const text = tutorInput.value.trim();
+    if (!text) return;
+    
+    // Add user message
+    addMessage(text, 'user');
+    tutorInput.value = '';
+    
+    // Hide hint
+    hintSection.style.display = 'none';
+    
+    // If this is the final step (exercise), grade it
+    if (currentStep === categories[currentCategory].steps.length - 1) {
+      gradeExercise(text);
+    } else {
+      // Move to next step
+      currentStep++;
+      userProgress[currentCategory].currentStep = currentStep;
+      saveProgress();
+      
+      // Show next step after delay with encouragement
+      setTimeout(() => {
+        addMessage("Great response! Let's continue building on that foundation...", 'bot');
+        setTimeout(() => {
+          showStep(currentStep);
+        }, 1500);
+      }, 1000);
+    }
+  }
+
+  // Grade the final exercise
+  function gradeExercise(text) {
+    let score = 6; // Base score
+    
+    // Enhanced scoring criteria
+    const lower = text.toLowerCase();
+    
+    // Structure and clarity
+    if (lower.includes("you are") || lower.includes("act as") || lower.includes("role")) score += 1;
+    if (lower.includes("for") || lower.includes("target") || lower.includes("audience")) score += 1;
+    if (lower.includes("context") || lower.includes("background") || lower.includes("scenario")) score += 1;
+    
+    // Specificity and detail
+    if (lower.includes("specific") || lower.includes("detailed") || lower.includes("comprehensive")) score += 1;
+    if (lower.includes("format") || lower.includes("structure") || lower.includes("template")) score += 1;
+    if (lower.includes("tone") || lower.includes("style") || lower.includes("voice")) score += 1;
+    
+    // Requirements and constraints
+    if (lower.includes("include") || lower.includes("must") || lower.includes("require")) score += 1;
+    if (lower.includes("avoid") || lower.includes("don't") || lower.includes("not")) score += 1;
+    
+    // Cap at 10
+    score = Math.min(10, score);
+    currentScore = score;
+    
+    // Enhanced feedback based on score
+    let feedback = "";
+    if (score >= 9) {
+      feedback = "Outstanding! 🎉 Your prompt demonstrates excellent structure, specificity, and strategic thinking. This level of detail will consistently produce high-quality results.";
+    } else if (score >= 8) {
+      feedback = "Excellent work! 👍 Your prompt is well-structured with clear requirements and context. Minor refinements could make it even more powerful.";
+    } else if (score >= 7) {
+      feedback = "Great job! 💪 Your prompt has strong foundational elements and good specificity. Consider adding more context or constraints for even better results.";
+    } else if (score >= 6) {
+      feedback = "Good foundation! 📚 Your prompt covers the basics well. Try to be more specific about your requirements and include clearer role definitions.";
+    } else {
+      feedback = "Keep practicing! 🌱 You're on the right track. Focus on being more specific about what you want and providing clearer context for the AI.";
+    }
+    
+    // Update progress
+    userProgress[currentCategory].score = Math.max(userProgress[currentCategory].score || 0, score);
+    
+    // Show score section
+    showTyping();
+    
+    setTimeout(() => {
+      hideTyping();
+      addMessage(`I've carefully reviewed your prompt! You scored ${score}/10. ${feedback}`, 'bot');
+      
+      // Show score section
+      scoreValue.textContent = `${score}/10`;
+      scoreFeedback.textContent = feedback;
+      scoreSection.style.display = 'block';
+      
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }, 2500);
+  }
+
+  // Show completion screen
+  function showCompletion() {
+    userProgress[currentCategory].completed = true;
+    userProgress[currentCategory].currentStep = 0; // Reset for review
+    saveProgress();
+    
+    // Show completion section
+    completionText.textContent = categories[currentCategory].completion;
+    completionSection.style.display = 'block';
+    scoreSection.style.display = 'none';
+    hintSection.style.display = 'none';
+  }
+
+  // Try again button
+  function tryAgain() {
+    scoreSection.style.display = 'none';
+    currentStep = categories[currentCategory].steps.length - 1;
+    addMessage("Let's refine your approach. Think about what made your previous prompt effective and how you can make it even clearer and more specific.", 'bot');
+    setTimeout(() => {
+      showStep(currentStep);
+    }, 2000);
+  }
+
+  // Continue to next lesson or completion
+  function continueLesson() {
+    scoreSection.style.display = 'none';
+    
+    if (currentStep >= categories[currentCategory].steps.length - 1) {
+      showCompletion();
+    } else {
+      currentStep++;
+      userProgress[currentCategory].currentStep = currentStep;
+      saveProgress();
+      showStep(currentStep);
+    }
+  }
+
+  // Event listeners
+  tutorSend.addEventListener('click', handleUserResponse);
+  
+  tutorInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      handleUserResponse();
+    }
+  });
+
+  document.getElementById('btn-try-again').addEventListener('click', tryAgain);
+  document.getElementById('btn-next-lesson').addEventListener('click', continueLesson);
+
+  document.getElementById('btn-review-category').addEventListener('click', () => {
+    completionSection.style.display = 'none';
+    currentStep = 0;
+    userProgress[currentCategory].currentStep = 0;
+    saveProgress();
+    startCategory();
+  });
+
+  document.getElementById('btn-new-category').addEventListener('click', () => {
+    window.location.href = 'tutor.html';
+  });
+
+  backButton.addEventListener('click', () => {
+    window.location.href = 'tutor.html';
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.92)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Enhanced input focus
+  tutorInput.addEventListener('focus', function() {
+    this.parentElement.parentElement.style.transform = 'translateY(-2px)';
+    this.parentElement.parentElement.style.boxShadow = '0 12px 32px rgba(0, 0, 0, 0.15)';
+  });
+
+  tutorInput.addEventListener('blur', function() {
+    this.parentElement.parentElement.style.transform = '';
+    this.parentElement.parentElement.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.12)';
+  });
+
+  // Initialize
+  initializePage();
+</script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PromptVault – Your Prompt Engineering OS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================
+       ENHANCED DESIGN SYSTEM 
+       ========================= */
+    :root {
+      /* Primary Color Palette */
+      --primary-yellow: #FFC529;
+      --secondary-yellow: #FFB800;
+      --tertiary-yellow: #FF9E00;
+      --quaternary-yellow: #FF8500;
+      
+      /* Backgrounds & Glass */
+      --bg-cream: #FFF7DF;
+      --bg-cream-light: #FFFBE6;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --glass-dark: rgba(15, 15, 20, 0.9);
+      
+      /* Text Hierarchy */
+      --text-dark: #1A1A1A;
+      --text-medium: #4A4A4A;
+      --text-light: #6B6B6B;
+      
+      /* Shadows & Glows */
+      --shadow-base: 0 16px 48px rgba(0,0,0,0.08);
+      --shadow-hover: 0 24px 64px rgba(255,197,41,0.25);
+      --glow-primary: 0 0 32px rgba(255,197,41,0.4);
+      
+      /* Layout Tokens */
+      --radius-os: 32px;
+      --radius-card: 24px;
+      --gap-os: 24px;
+      --transition: all 0.35s cubic-bezier(0.23,1,0.32,1);
+      
+      /* Safe Areas */
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    /* =========================
+       BASE & UTILITIES
+       ========================= */
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-cream) 0%, #FFEAC0 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* =========================
+       STATUS BAR - iOS Native
+       ========================= */
+    .status-bar {
+      height: calc(44px + var(--safe-top));
+      padding: calc(8px + var(--safe-top)) 24px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      position: sticky;
+      top: 0;
+      z-index: 1500;
+      background: rgba(255,247,223,0.95);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    }
+
+    /* =========================
+       PRELOADER - Enhanced
+       ========================= */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary-yellow), var(--secondary-yellow));
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.6s ease-out;
+    }
+
+    .loader-icon {
+      font-size: 84px;
+      animation: iconPulse 2s infinite cubic-bezier(0.68,-0.55,0.265,1.55);
+      filter: drop-shadow(0 12px 32px rgba(0,0,0,0.15));
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.12) translateY(-16px); }
+    }
+
+    /* =========================
+       MAIN APP
+       ========================= */
+    #main-app {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.6s ease-in-out;
+      padding: 28px;
+      padding-bottom: calc(140px + var(--safe-bottom));
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    #main-app.active { 
+      display: block; 
+      opacity: 1; 
+    }
+
+    /* =========================
+       HEADER SECTION
+       ========================= */
+    .app-header { margin-bottom: 36px; }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      gap: 20px;
+    }
+
+    .brand-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -1.4px;
+      background: linear-gradient(135deg, #000 0%, #333 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-btns { display: flex; gap: 16px; }
+
+    .btn-circle {
+      width: 52px; height: 52px;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      display: grid; place-items: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-circle::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.4));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-circle:hover {
+      transform: translateY(-6px) scale(1.06);
+      box-shadow: var(--glow-primary), var(--shadow-hover);
+      background: rgba(255,255,255,0.98);
+    }
+
+    .btn-circle:hover::before { opacity: 1; }
+
+    /* =========================
+       DASHBOARD CARD - Premium
+       ========================= */
+    .dashboard-card {
+      background: linear-gradient(135deg, var(--primary-yellow) 0%, var(--secondary-yellow) 60%, var(--tertiary-yellow) 100%);
+      border-radius: var(--radius-os);
+      padding: 36px;
+      color: #000;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 32px 72px rgba(255,176,0,0.3);
+      border: 1px solid rgba(255,255,255,0.4);
+      margin-bottom: var(--gap-os);
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: -20%; right: -20%;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      filter: blur(32px);
+      animation: shimmer 8s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: translateX(-20%) rotate(0deg); opacity: 0.8; }
+      50% { transform: translateX(20%) rotate(180deg); opacity: 1; }
+    }
+
+    .dashboard-card h2 {
+      font-size: 30px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      letter-spacing: -0.8px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-card p {
+      font-size: 16px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    /* =========================
+       RECENT ACTIVITIES SECTION
+       ========================= */
+    .recent-activities {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-base);
+      margin-bottom: var(--gap-os);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .section-link {
+      font-size: 15px;
+      color: var(--tertiary-yellow);
+      font-weight: 600;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .section-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: var(--tertiary-yellow);
+      transition: width 0.3s ease;
+    }
+
+    .section-link:hover::after { width: 100%; }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .activity-icon {
+      width: 44px; height: 44px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FFF, rgba(255,255,255,0.8));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--tertiary-yellow);
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .activity-content h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+    }
+
+    .activity-time {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* =========================
+       FEATURE GRID - Enhanced
+       ========================= */
+    .os-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--gap-os);
+    }
+
+    @media (min-width: 768px) { 
+      .os-grid { grid-template-columns: repeat(3, 1fr); } 
+    }
+    @media (min-width: 1024px) { 
+      .os-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } 
+    }
+
+    .os-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px);
+      border-radius: var(--radius-card);
+      padding: 32px 28px;
+      border: 1px solid var(--glass-border);
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-base);
+      min-height: 240px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .os-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-yellow), var(--tertiary-yellow));
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+
+    .os-card:hover {
+      background: rgba(255,255,255,0.98);
+      transform: translateY(-14px) scale(1.03);
+      box-shadow: var(--glow-primary), var(--shadow-hover);
+      border-color: rgba(255,197,41,0.3);
+    }
+
+    .os-card:hover::before { transform: scaleX(1); }
+
+    .icon-box {
+      width: 76px; height: 76px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #FFF 0%, rgba(255,255,255,0.9));
+      display: grid; place-items: center;
+      font-size: 32px;
+      margin-bottom: 24px;
+      color: var(--primary-yellow);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      transition: var(--transition);
+    }
+
+    .os-card:hover .icon-box {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: var(--glow-primary), 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .os-card h3 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-dark);
+    }
+
+    .os-card p {
+      font-size: 15px;
+      color: var(--text-medium);
+      line-height: 1.65;
+      font-weight: 500;
+      flex-grow: 1;
+    }
+
+    /* =========================
+       BOTTOM NAV - iOS Style
+       ========================= */
+    .os-nav {
+      position: fixed;
+      bottom: calc(28px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 56px);
+      max-width: 560px;
+      height: 84px;
+      background: var(--glass-dark);
+      backdrop-filter: blur(32px);
+      border-radius: var(--radius-os);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 16px;
+      z-index: 1400;
+      box-shadow: 0 32px 72px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .nav-item {
+      display: flex; flex-direction: column;
+      align-items: center;
+      color: #CCC; 
+      text-decoration: none; 
+      font-size: 12px; 
+      font-weight: 700;
+      transition: var(--transition);
+      gap: 6px; 
+      flex: 1;
+      position: relative;
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+
+    .nav-item i { font-size: 24px; }
+
+    .nav-item.active { 
+      color: var(--primary-yellow); 
+      transform: scale(1.06);
+      background: rgba(255,197,41,0.15);
+    }
+
+    .nav-item:hover { color: var(--primary-yellow); }
+
+    /* =========================
+       RIPPLE EFFECT
+       ========================= */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,197,41,0.35);
+      transform: scale(0);
+      animation: rippleEffect 0.7s cubic-bezier(0.23,1,0.32,1);
+      pointer-events: none;
+    }
+
+    @keyframes rippleEffect {
+      to { transform: scale(4.5); opacity: 0; }
+    }
+
+    /* =========================
+       RESPONSIVE
+       ========================= */
+    @media (max-width: 768px) {
+      .os-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .brand-title { font-size: 32px; }
+      .dashboard-card { padding: 28px; }
+    }
+
+    @media (max-width: 480px) {
+      #main-app { padding: 20px; padding-bottom: calc(130px + var(--safe-bottom)); }
+      .os-grid { grid-template-columns: 1fr; }
+      .recent-activities { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div id="clock">02:08</div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <i class="fas fa-signal" style="opacity: 0.8;"></i>
+      <i class="fas fa-wifi" style="opacity: 0.8;"></i>
+      <div style="
+        border: 2px solid #111; 
+        border-radius: 4px; 
+        padding: 2px; 
+        width: 26px; 
+        height: 14px; 
+        display: flex; 
+        align-items: center;
+      ">
+        <div style="background: #111; width: 85%; height: 100%; border-radius: 2px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="loader-icon">💡</div>
+    <div style="
+      font-weight: 900; 
+      font-size: 26px; 
+      margin-top: 16px; 
+      letter-spacing: -1.2px;
+      background: linear-gradient(135deg, #000, #333);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    ">PROMPTVAULT</div>
+    <div style="font-weight: 600; font-size: 15px; opacity: 0.7; margin-top: 8px;">Booting Prompt OS...</div>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-app">
+    <header class="app-header">
+      <div class="header-row">
+        <h1 class="brand-title">PromptVault</h1>
+        <div class="header-btns">
+          <div class="btn-circle" title="Search"><i class="fas fa-search"></i></div>
+          <div class="btn-circle" title="Profile"><i class="fas fa-user-ninja"></i></div>
+        </div>
+      </div>
+
+      <!-- Enhanced Dashboard Card -->
+      <div class="dashboard-card">
+        <h2 id="greet">Good Evening!</h2>
+        <p>Your Prompt Engineering OS is fully synced and optimized.</p>
+      </div>
+
+      <!-- NEW: Recent Activities Section -->
+      <div class="recent-activities">
+        <div class="section-header">
+          <h3 class="section-title">Recent Activity</h3>
+          <a href="#" class="section-link">View All →</a>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon"><i class="fas fa-plus"></i></div>
+            <div class="activity-content">
+              <h4>Created "Marketing Copy Generator" prompt</h4>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon"><i class="fas fa-bug"></i></div>
+            <div class="activity-content">
+              <h4>Debugged "Code Assistant" prompt (Score: 92→97)</h4>
+              <div class="activity-time">Yesterday, 4:30 PM</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon"><i class="fas fa-share-alt"></i></div>
+            <div class="activity-content">
+              <h4>Shared "Content Creation Workflow" pipeline</h4>
+              <div class="activity-time">Yesterday, 11:15 AM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Feature Grid -->
+    <main class="os-grid">
+      <a href="vault.html" class="os-card">
+        <div class="icon-box"><i class="fas fa-vault"></i></div>
+        <h3>Prompt Vault</h3>
+        <p>Encrypted library of high-performance prompt templates.</p>
+      </a>
+
+      <a href="lab.html" class="os-card">
+        <div class="icon-box"><i class="fas fa-flask"></i></div>
+        <h3>Prompt Lab</h3>
+        <p>Advanced IDE for real-time LLM experimentation.</p>
+      </a>
+
+      <a href="debugger.html" class="os-card">
+        <div class="icon-box"><i class="fas fa-bug"></i></div>
+        <h3>Debugger</h3>
+        <p>AI-powered analysis to optimize prompt performance.</p>
+      </a>
+
+      <a href="tutor.html" class="os-card">
+        <div class="icon-box"><i class="fas fa-graduation-cap"></i></div>
+        <h3>Master Tutor</h3>
+        <p>Step-by-step curriculum for engineering mastery.</p>
+      </a>
+
+      <a href="pipeline.html" class="os-card">
+        <div class="icon-box"><i class="fas fa-project-diagram"></i></div>
+        <h3>Pipelines</h3>
+        <p>Visual workflow builder for multi-step AI agents.</p>
+      </a>
+
+      <a href="simulator.html" class="os-card">
+        <div class="icon-box"><i class="fas fa-robot"></i></div>
+        <h3>AI Simulator</h3>
+        <p>Safe testing environment with mock model responses.</p>
+      </a>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="os-nav">
+      <a href="index.html" class="nav-item active">
+        <i class="fas fa-th-large"></i>
+        <span>Home</span>
+      </a>
+      <a href="vault.html" class="nav-item">
+        <i class="fas fa-folder-open"></i>
+        <span>Vault</span>
+      </a>
+      <a href="lab.html" class="nav-item">
+        <i class="fas fa-vial"></i>
+        <span>Lab</span>
+      </a>
+      <a href="tutor.html" class="nav-item">
+        <i class="fas fa-brain"></i>
+        <span>Learn</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <i class="fas fa-fingerprint"></i>
+        <span>ID</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // Enhanced Clock with Dynamic Greeting
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { 
+        hour: '2-digit', 
+        minute: '2-digit', 
+        hour12: false 
+      });
+      document.getElementById('clock').textContent = time;
+
+      const hour = now.getHours();
+      let greeting = "Good Evening!";
+      if (hour < 12) greeting = "Good Morning!";
+      else if (hour < 17) greeting = "Good Afternoon!";
+      document.getElementById('greet').textContent = greeting;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Smooth Boot Sequence
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const preloader = document.getElementById('preloader');
+        const app = document.getElementById('main-app');
+        
+        preloader.style.opacity = '0';
+        setTimeout(() => {
+          preloader.style.display = 'none';
+          app.style.display = 'block';
+          // Staggered card entrance
+          setTimeout(() => {
+            app.classList.add('active');
+            document.querySelectorAll('.os-card').forEach((card, i) => {
+              setTimeout(() => card.style.opacity = '1', i * 100);
+            });
+          }, 100);
+        }, 500);
+      }, 1600);
+    });
+
+    // Premium Ripple Effect
+    document.querySelectorAll('.os-card, .btn-circle, .nav-item').forEach(el => {
+      el.addEventListener('click', function(e) {
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 0.9;
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size/2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size/2}px`;
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      });
+    });
+
+    // Smooth Scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href'))?.scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+</html>

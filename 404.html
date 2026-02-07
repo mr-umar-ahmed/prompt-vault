@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Page Not Found</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main content container */
+    .notfound-container {
+      padding: clamp(32px, 8vw, 48px) clamp(20px, 5vw, 28px);
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      animation: fadeInUp 0.8s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Logo section */
+    .logo-section {
+      margin-bottom: clamp(32px, 8vw, 48px);
+    }
+
+    .logo-mark {
+      width: clamp(80px, 20vw, 100px);
+      height: clamp(80px, 20vw, 100px);
+      border-radius: 24px;
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto clamp(16px, 4vw, 20px);
+      box-shadow: 0 8px 24px rgba(255, 197, 41, 0.3);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .logo-mark span {
+      font-size: clamp(32px, 8vw, 40px);
+    }
+
+    .logo-text-main {
+      font-size: clamp(28px, 7vw, 36px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #111111 0%, #333333 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text-sub {
+      font-size: clamp(12px, 3vw, 14px);
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: rgba(0, 0, 0, 0.6);
+      font-weight: 700;
+    }
+
+    /* Error content */
+    .error-content {
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: clamp(32px, 8vw, 48px) clamp(24px, 6vw, 32px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      margin-bottom: clamp(24px, 6vw, 32px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .error-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFC529' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .error-icon {
+      font-size: clamp(64px, 16vw, 80px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-10px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .error-code {
+      font-size: clamp(48px, 12vw, 64px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: clamp(8px, 2vw, 12px);
+      line-height: 1;
+    }
+
+    .error-title {
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 800;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #111111;
+    }
+
+    .error-text {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #666666;
+      margin-bottom: clamp(20px, 5vw, 24px);
+      line-height: 1.5;
+    }
+
+    /* Action buttons */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 3vw, 16px);
+      margin-top: clamp(24px, 6vw, 32px);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: clamp(16px, 4vw, 20px);
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: #111111;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 2px solid #F4F4F4;
+    }
+
+    .btn-secondary:active {
+      background: #F4F4F4;
+      transform: scale(0.98);
+    }
+
+    /* Quick links */
+    .quick-links {
+      background: #FFF7DF;
+      border-radius: 20px;
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 2px solid rgba(255, 197, 41, 0.2);
+    }
+
+    .links-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(8px, 2vw, 12px);
+    }
+
+    @media (max-width: 380px) {
+      .links-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .link-card {
+      background: #FFFFFF;
+      border: 2px solid #F4F4F4;
+      border-radius: 16px;
+      padding: clamp(12px, 3vw, 16px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-card:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .link-icon {
+      font-size: clamp(20px, 5vw, 24px);
+    }
+
+    .link-text {
+      font-size: clamp(12px, 3vw, 14px);
+      font-weight: 600;
+      color: #111111;
+      text-align: center;
+    }
+
+    /* Search suggestion */
+    .search-suggestion {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(20px, 5vw, 24px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-top: clamp(16px, 4vw, 20px);
+      display: none;
+    }
+
+    .search-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+      margin-bottom: clamp(12px, 3vw, 16px);
+    }
+
+    .search-input {
+      flex: 1;
+      border-radius: 999px;
+      border: 2px solid #F4F4F4;
+      background: #FFFFFF;
+      padding: clamp(12px, 3vw, 14px) clamp(16px, 4vw, 20px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: #FFC529;
+      box-shadow: 0 0 0 3px rgba(255, 197, 41, 0.1);
+    }
+
+    .search-button {
+      background: #111111;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 0 clamp(16px, 4vw, 20px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-button:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    /* Debug info (hidden by default) */
+    .debug-info {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: clamp(12px, 3vw, 16px);
+      margin-top: clamp(16px, 4vw, 20px);
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #666666;
+      text-align: left;
+      display: none;
+    }
+
+    .debug-toggle {
+      background: none;
+      border: none;
+      color: #777777;
+      font-size: clamp(11px, 2.8vw, 13px);
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: clamp(12px, 3vw, 16px);
+      display: inline-block;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Enhanced focus states for accessibility */
+    .btn:focus-visible,
+    .link-card:focus-visible,
+    .search-button:focus-visible {
+      outline: 2px solid #FFC529;
+      outline-offset: 2px;
+    }
+
+    /* Confetti animation for fun */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #FFC529;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="notfound-container">
+    <!-- Logo -->
+    <div class="logo-section">
+      <div class="logo-mark">
+        <span>💡</span>
+      </div>
+      <div class="logo-text-main">PromptVault</div>
+      <div class="logo-text-sub">PROMPT · STUDIO</div>
+    </div>
+
+    <!-- Error Content -->
+    <div class="error-content">
+      <div class="error-icon">🔍</div>
+      <div class="error-code">404</div>
+      <div class="error-title">Page Not Found</div>
+      <div class="error-text">
+        The page you're looking for doesn't exist in PromptVault. 
+        It might have been moved, deleted, or you entered the wrong URL.
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a href="index.html" class="btn btn-primary">
+          <span>🏠</span>
+          <span>Back to Home</span>
+        </a>
+        <button class="btn btn-secondary" id="btn-search-toggle">
+          <span>🔍</span>
+          <span>Search PromptVault</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links">
+      <div class="links-title">
+        <span>🚀</span>
+        <span>Quick Access</span>
+      </div>
+      <div class="links-grid">
+        <a href="vault.html" class="link-card">
+          <div class="link-icon">🔒</div>
+          <div class="link-text">Prompt Vault</div>
+        </a>
+        <a href="lab.html" class="link-card">
+          <div class="link-icon">🧪</div>
+          <div class="link-text">Prompt Lab</div>
+        </a>
+        <a href="debugger.html" class="link-card">
+          <div class="link-icon">🐛</div>
+          <div class="link-text">Debugger</div>
+        </a>
+        <a href="tutor.html" class="link-card">
+          <div class="link-icon">👨‍🏫</div>
+          <div class="link-text">Tutor</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Search Suggestion -->
+    <div class="search-suggestion" id="search-suggestion">
+      <div class="search-title">
+        <span>🔍</span>
+        <span>Search PromptVault</span>
+      </div>
+      <div class="search-box">
+        <input type="text" class="search-input" id="search-input" placeholder="Search for prompts, tools...">
+        <button class="search-button" id="search-button">
+          <span>Search</span>
+        </button>
+      </div>
+      <div class="error-text" style="margin-bottom: 0; font-size: smaller;">
+        Tip: Try searching for "prompt vault", "debugger", or "tutorial"
+      </div>
+    </div>
+
+    <!-- Debug Info -->
+    <button class="debug-toggle" id="debug-toggle">Show Debug Info</button>
+    <div class="debug-info" id="debug-info">
+      <div><strong>Current URL:</strong> <span id="current-url"></span></div>
+      <div><strong>Previous Page:</strong> <span id="referrer-url"></span></div>
+      <div><strong>User Agent:</strong> <span id="user-agent"></span></div>
+      <div style="margin-top: 8px; font-size: smaller;">
+        This information might help you understand what went wrong.
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  // DOM elements
+  const searchSuggestion = document.getElementById('search-suggestion');
+  const searchToggle = document.getElementById('btn-search-toggle');
+  const searchInput = document.getElementById('search-input');
+  const searchButton = document.getElementById('search-button');
+  const debugToggle = document.getElementById('debug-toggle');
+  const debugInfo = document.getElementById('debug-info');
+  const currentUrlEl = document.getElementById('current-url');
+  const referrerUrlEl = document.getElementById('referrer-url');
+  const userAgentEl = document.getElementById('user-agent');
+
+  // Toggle search suggestion
+  function toggleSearch() {
+    if (searchSuggestion.style.display === 'block') {
+      searchSuggestion.style.display = 'none';
+      searchToggle.innerHTML = '<span>🔍</span><span>Search PromptVault</span>';
+    } else {
+      searchSuggestion.style.display = 'block';
+      searchToggle.innerHTML = '<span>✖️</span><span>Close Search</span>';
+      searchInput.focus();
+      
+      // Add subtle animation
+      searchSuggestion.style.animation = 'fadeInUp 0.3s ease';
+    }
+  }
+
+  // Handle search
+  function handleSearch() {
+    const query = searchInput.value.trim().toLowerCase();
+    
+    if (!query) {
+      // Create fun confetti effect for empty search
+      createConfetti();
+      searchInput.focus();
+      return;
+    }
+
+    // Simple search routing based on keywords
+    const searchRoutes = {
+      'vault': 'vault.html',
+      'prompt vault': 'vault.html',
+      'library': 'vault.html',
+      'lab': 'lab.html',
+      'prompt lab': 'lab.html',
+      'editor': 'lab.html',
+      'debug': 'debugger.html',
+      'debugger': 'debugger.html',
+      'analyzer': 'debugger.html',
+      'tutor': 'tutor.html',
+      'tutorial': 'tutor.html',
+      'learning': 'tutor.html',
+      'pipeline': 'pipeline.html',
+      'workflow': 'pipeline.html',
+      'simulator': 'simulator.html',
+      'ai simulator': 'simulator.html',
+      'playground': 'simulator.html',
+      'home': 'index.html',
+      'main': 'index.html',
+      'profile': 'profile.html',
+      'account': 'profile.html',
+      'login': 'login.html',
+      'signin': 'login.html',
+      'signup': 'login.html'
+    };
+
+    // Find matching route
+    let targetPage = 'index.html'; // Default fallback
+    
+    for (const [keyword, page] of Object.entries(searchRoutes)) {
+      if (query.includes(keyword)) {
+        targetPage = page;
+        break;
+      }
+    }
+
+    // Show loading state
+    searchButton.innerHTML = '<span>⏳</span><span>Searching...</span>';
+    searchButton.disabled = true;
+
+    // Navigate after short delay
+    setTimeout(() => {
+      window.location.href = targetPage;
+    }, 800);
+  }
+
+  // Toggle debug info
+  function toggleDebugInfo() {
+    if (debugInfo.style.display === 'block') {
+      debugInfo.style.display = 'none';
+      debugToggle.textContent = 'Show Debug Info';
+    } else {
+      debugInfo.style.display = 'block';
+      debugToggle.textContent = 'Hide Debug Info';
+      
+      // Populate debug info
+      currentUrlEl.textContent = window.location.href;
+      referrerUrlEl.textContent = document.referrer || 'No referrer';
+      userAgentEl.textContent = navigator.userAgent.substring(0, 50) + '...';
+    }
+  }
+
+  // Create confetti effect
+  function createConfetti() {
+    const colors = ['#FFC529', '#FFB800', '#111111', '#52C41A', '#1890FF'];
+    
+    for (let i = 0; i < 20; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.left = Math.random() * 100 + 'vw';
+      confetti.style.animation = `confettiFall ${1 + Math.random() * 2}s linear forwards`;
+      confetti.style.animationDelay = Math.random() * 0.5 + 's';
+      
+      document.body.appendChild(confetti);
+      
+      // Remove confetti after animation
+      setTimeout(() => {
+        confetti.remove();
+      }, 3000);
+    }
+  }
+
+  // Add ripple effect to buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Event listeners
+  searchToggle.addEventListener('click', toggleSearch);
+  searchButton.addEventListener('click', handleSearch);
+
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  });
+
+  debugToggle.addEventListener('click', toggleDebugInfo);
+
+  // Add ripple to all buttons and links
+  document.querySelectorAll('.btn, .link-card').forEach(element => {
+    element.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.btn, .link-card, .debug-toggle').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.98)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Auto-focus search input when search is toggled (for better UX)
+  const searchObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
+        if (searchSuggestion.style.display === 'block') {
+          setTimeout(() => {
+            searchInput.focus();
+          }, 300);
+        }
+      }
+    });
+  });
+
+  searchObserver.observe(searchSuggestion, { attributes: true, attributeFilter: ['style'] });
+
+  // Check if user is logged in and adjust messaging
+  function checkAuthStatus() {
+    try {
+      const user = JSON.parse(localStorage.getItem('promptvault_user'));
+      if (user) {
+        // User is logged in - personalize the experience
+        const userName = user.name ? user.name.split(' ')[0] : 'there';
+        document.querySelector('.error-text').innerHTML += 
+          `<br><br>Don't worry ${userName}, your prompts and data are safe!`;
+      }
+    } catch (e) {
+      // Not logged in or error reading user data
+      console.log('User not logged in');
+    }
+  }
+
+  // Initialize
+  checkAuthStatus();
+
+  // Add a fun Easter egg - double click the logo for confetti
+  let clickCount = 0;
+  let lastClickTime = 0;
+  
+  document.querySelector('.logo-mark').addEventListener('click', () => {
+    const currentTime = new Date().getTime();
+    
+    if (currentTime - lastClickTime < 500) {
+      // Double click detected
+      clickCount++;
+      createConfetti();
+      
+      if (clickCount >= 3) {
+        // Triple click - show secret message
+        const secretMessage = document.createElement('div');
+        secretMessage.style.cssText = `
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: #111111;
+          color: white;
+          padding: 20px;
+          border-radius: 16px;
+          z-index: 1000;
+          text-align: center;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        `;
+        secretMessage.innerHTML = `
+          <div style="font-size: 24px; margin-bottom: 8px;">🎉</div>
+          <div style="font-weight: 700; margin-bottom: 8px;">You found the secret!</div>
+          <div style="font-size: 14px;">Thanks for exploring PromptVault!</div>
+        `;
+        document.body.appendChild(secretMessage);
+        
+        setTimeout(() => {
+          secretMessage.remove();
+        }, 3000);
+        
+        clickCount = 0;
+      }
+    } else {
+      clickCount = 1;
+    }
+    
+    lastClickTime = currentTime;
+  });
+
+  // Log 404 event for analytics (in a real app)
+  console.log('404 Page Accessed:', {
+    url: window.location.href,
+    referrer: document.referrer,
+    timestamp: new Date().toISOString(),
+    userAgent: navigator.userAgent
+  });
+</script>
+</body>
+</html>

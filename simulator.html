@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – AI Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .sim-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .sim-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    .help-button {
+      font-size: clamp(18px, 4.5vw, 20px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .help-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    /* Main content */
+    .sim-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+    }
+
+    /* Introduction Section */
+    .intro-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      border-left: 4px solid #FFC529;
+    }
+
+    .intro-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .intro-icon {
+      font-size: clamp(20px, 5vw, 24px);
+    }
+
+    .intro-title {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .intro-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .intro-card {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 3px solid #FFC529;
+    }
+
+    .intro-card-title {
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .intro-card-text {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    /* Quick Start Guide */
+    .guide-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .guide-title {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .guide-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-number {
+      background: #FFC529;
+      color: #111111;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+
+    .step-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      line-height: 1.5;
+    }
+
+    /* Example Prompts */
+    .examples-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .examples-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .examples-title {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .example-card {
+      background: #F8F9FA;
+      border: 2px solid #F4F4F4;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .example-card:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .example-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .example-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111111;
+    }
+
+    .example-desc {
+      font-size: 12px;
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    /* Model Presets */
+    .model-presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(8px, 2vw, 12px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    @media (max-width: 480px) {
+      .model-presets {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .model-preset {
+      background: #FFFFFF;
+      border: 2px solid #F4F4F4;
+      border-radius: 16px;
+      padding: clamp(12px, 3vw, 16px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .model-preset:active {
+      transform: scale(0.98);
+    }
+
+    .model-preset.active {
+      border-color: #FFC529;
+      background: #FFFBF0;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.15);
+    }
+
+    .preset-icon {
+      font-size: clamp(20px, 5vw, 24px);
+      margin-bottom: 8px;
+    }
+
+    .preset-name {
+      font-size: clamp(12px, 3vw, 14px);
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+
+    .preset-desc {
+      font-size: clamp(10px, 2.5vw, 12px);
+      color: #666666;
+    }
+
+    /* Settings Panel */
+    .settings-panel {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 3vw, 16px);
+      margin-bottom: clamp(14px, 3.5vw, 18px);
+    }
+
+    .settings-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-label {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      font-weight: 600;
+      min-width: clamp(80px, 20vw, 100px);
+    }
+
+    .model-select {
+      flex: 1;
+      border-radius: 999px;
+      border: 2px solid #F4F4F4;
+      background: #FFFFFF;
+      padding: clamp(10px, 2.5vw, 12px) clamp(14px, 3vw, 18px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .model-select:focus {
+      border-color: #FFC529;
+      box-shadow: 0 0 0 3px rgba(255, 197, 41, 0.1);
+    }
+
+    /* Temperature slider */
+    .temp-slider-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 3vw, 16px);
+    }
+
+    .temp-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 6px;
+      background: #F4F4F4;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .temp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #FFC529;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .temp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .temp-value {
+      font-size: clamp(12px, 3vw, 14px);
+      font-weight: 600;
+      color: #111111;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .temp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(10px, 2.5vw, 12px);
+      color: #777777;
+      margin-top: 6px;
+    }
+
+    /* Model info */
+    .model-info {
+      background: #FFFBF0;
+      border-radius: 12px;
+      padding: clamp(12px, 3vw, 16px);
+      margin-top: clamp(12px, 3vw, 16px);
+      border-left: 4px solid #FFC529;
+    }
+
+    .model-name {
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+
+    .model-desc {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    /* Prompt input */
+    .sim-field {
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .sim-field label {
+      display: block;
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .sim-field textarea {
+      width: 100%;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      padding: clamp(14px, 3vw, 16px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      min-height: clamp(120px, 30vw, 160px);
+      resize: vertical;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+
+    .sim-field textarea:focus {
+      border-color: #FFC529;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.15);
+    }
+
+    /* Action buttons */
+    .sim-actions {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+      margin-bottom: clamp(20px, 5vw, 24px);
+    }
+
+    .sim-actions button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      height: clamp(44px, 10vw, 48px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #F4F4F4;
+      color: #111111;
+    }
+
+    .btn-secondary:active {
+      background: #E8E8E8;
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: relative;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      width: 200px;
+      background: #111111;
+      color: #FFFFFF;
+      text-align: center;
+      border-radius: 8px;
+      padding: 8px 12px;
+      position: absolute;
+      z-index: 1000;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .tooltip-text::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #111111 transparent transparent transparent;
+    }
+
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Output section */
+    .output-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      min-height: clamp(200px, 50vw, 300px);
+      position: relative;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F4F4F4;
+    }
+
+    .output-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .output-action {
+      background: #F4F4F4;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .output-action:active {
+      background: #E8E8E8;
+      transform: scale(0.95);
+    }
+
+    .sim-output {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #333333;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: clamp(120px, 30vw, 200px);
+    }
+
+    .output-placeholder {
+      color: #999999;
+      font-style: italic;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    /* Typing cursor */
+    .typing-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: #FFC529;
+      margin-left: 2px;
+      animation: blink 1s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Output metadata */
+    .output-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: clamp(12px, 3vw, 16px);
+      padding-top: 12px;
+      border-top: 1px solid #F4F4F4;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Generation progress */
+    .generation-progress {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .progress-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      background: #FFC529;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    .progress-dot:nth-child(1) { animation-delay: -0.32s; }
+    .progress-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    .progress-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Help Modal */
+    .help-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .help-content {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .help-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .help-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .help-section {
+      margin-bottom: 20px;
+    }
+
+    .help-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-list {
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+
+    .help-list li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .use-cases {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .use-case {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 3px solid #FFC529;
+    }
+
+    .use-case-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .use-case-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 380px) {
+      .sim-actions {
+        flex-direction: column;
+      }
+      
+      .settings-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      
+      .settings-label {
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="sim-header">
+    <div class="back-button" id="back-home">←</div>
+    <div class="sim-title">AI Simulator</div>
+    <div class="help-button" id="help-button">?</div>
+  </div>
+
+  <div class="sim-body">
+    <!-- Introduction Section -->
+    <div class="intro-section">
+      <div class="intro-header">
+        <div class="intro-icon">🤖</div>
+        <div class="intro-title">What is AI Simulator?</div>
+      </div>
+      <div class="intro-text">
+        Test and preview how different AI models would respond to your prompts. Experiment with various response styles, 
+        temperature settings, and see how small changes can dramatically alter AI behavior.
+      </div>
+      
+      <div class="intro-grid">
+        <div class="intro-card">
+          <div class="intro-card-title">🎯 Model Testing</div>
+          <div class="intro-card-text">Compare how different AI personalities respond to the same prompt</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">🎛️ Temperature Control</div>
+          <div class="intro-card-text">Adjust creativity vs precision with the temperature slider</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">🚀 Instant Preview</div>
+          <div class="intro-card-text">See AI responses immediately without API calls or costs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Start Guide -->
+    <div class="guide-section">
+      <div class="guide-header">
+        <div class="intro-icon">🚀</div>
+        <div class="guide-title">Quick Start Guide</div>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <div class="step-title">Choose a Model</div>
+            <div class="step-text">Select from Creative, Strict, Website, or Developer AI personalities</div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <div class="step-title">Adjust Temperature</div>
+            <div class="step-text">Slide left for precise responses, right for creative ones</div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <div class="step-title">Enter Your Prompt</div>
+            <div class="step-text">Type your question or use example prompts to get started</div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <div class="step-title">Generate & Compare</div>
+            <div class="step-text">See how different settings affect AI responses instantly</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example Prompts -->
+    <div class="examples-section">
+      <div class="examples-header">
+        <div class="intro-icon">💡</div>
+        <div class="examples-title">Example Prompts</div>
+      </div>
+      <div class="examples-grid">
+        <div class="example-card" id="example-story">
+          <div class="example-icon">📖</div>
+          <div class="example-name">Creative Story</div>
+          <div class="example-desc">Write a short story about a robot learning to paint</div>
+        </div>
+        <div class="example-card" id="example-explanation">
+          <div class="example-icon">🔍</div>
+          <div class="example-name">Technical Explanation</div>
+          <div class="example-desc">Explain quantum computing in simple terms</div>
+        </div>
+        <div class="example-card" id="example-marketing">
+          <div class="example-icon">📱</div>
+          <div class="example-name">Marketing Copy</div>
+          <div class="example-desc">Create social media posts for a new coffee shop</div>
+        </div>
+        <div class="example-card" id="example-code">
+          <div class="example-icon">💻</div>
+          <div class="example-name">Code Example</div>
+          <div class="example-desc">Show me a Python function to calculate Fibonacci sequence</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Model Presets -->
+    <div class="model-presets">
+      <div class="model-preset active" data-model="creative">
+        <div class="preset-icon">🎨</div>
+        <div class="preset-name">Creative</div>
+        <div class="preset-desc">Imaginative & expansive</div>
+      </div>
+      <div class="model-preset" data-model="strict">
+        <div class="preset-icon">📏</div>
+        <div class="preset-name">Strict</div>
+        <div class="preset-desc">Precise & concise</div>
+      </div>
+      <div class="model-preset" data-model="website">
+        <div class="preset-icon">🌐</div>
+        <div class="preset-name">Website</div>
+        <div class="preset-desc">Structured & engaging</div>
+      </div>
+      <div class="model-preset" data-model="developer">
+        <div class="preset-icon">💻</div>
+        <div class="preset-name">Developer</div>
+        <div class="preset-desc">Technical & detailed</div>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel">
+      <div class="settings-row">
+        <div class="settings-label">Model</div>
+        <select class="model-select" id="sim-model">
+          <option value="creative">Creative GPT</option>
+          <option value="strict">Strict Assistant</option>
+          <option value="website">Website Generator</option>
+          <option value="developer">Code Assistant</option>
+        </select>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-label">Temperature</div>
+        <div class="temp-slider-container">
+          <input type="range" class="temp-slider" id="sim-temp" min="0" max="100" value="50">
+          <div class="temp-value" id="temp-value">50%</div>
+        </div>
+      </div>
+      <div class="temp-labels">
+        <span>Precise</span>
+        <span>Balanced</span>
+        <span>Creative</span>
+      </div>
+
+      <!-- Model Info -->
+      <div class="model-info" id="model-info">
+        <div class="model-name">Creative GPT</div>
+        <div class="model-desc">Generates imaginative, expansive responses with creative examples and storytelling elements.</div>
+      </div>
+    </div>
+
+    <!-- Prompt Input -->
+    <div class="sim-field">
+      <label for="sim-prompt">Your Prompt</label>
+      <textarea id="sim-prompt" placeholder="Type your prompt here to test with the AI simulator...&#10;&#10;Try:&#10;• 'Write a short story about a robot learning to paint'&#10;• 'Explain quantum computing in simple terms'&#10;• 'Create marketing copy for a new coffee shop'"></textarea>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="sim-actions">
+      <button class="btn-secondary tooltip" id="btn-load-lab">
+        <span>📂</span>
+        <span>Load from Lab</span>
+        <span class="tooltip-text">Load a prompt you created in the Prompt Lab</span>
+      </button>
+      <button class="btn-primary tooltip" id="btn-generate">
+        <span>✨</span>
+        <span>Generate Response</span>
+        <span class="tooltip-text">Simulate how the AI would respond to your prompt</span>
+      </button>
+    </div>
+
+    <!-- Generation Progress -->
+    <div class="generation-progress" id="generation-progress">
+      <div class="progress-indicator">
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+      </div>
+      <div class="progress-text" id="progress-text">Simulating AI response...</div>
+    </div>
+
+    <!-- Output Section -->
+    <div class="output-section">
+      <div class="output-header">
+        <div class="output-title">
+          <span>🤖</span>
+          <span>AI Response</span>
+        </div>
+        <div class="output-actions">
+          <button class="output-action tooltip" id="btn-copy-output">
+            <span>📋</span>
+            <span>Copy</span>
+            <span class="tooltip-text">Copy the AI response to clipboard</span>
+          </button>
+          <button class="output-action tooltip" id="btn-clear-output">
+            <span>🗑️</span>
+            <span>Clear</span>
+            <span class="tooltip-text">Clear the current response</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-output" id="sim-output">
+        <div class="output-placeholder">Your AI-generated response will appear here...<br><br>Try different models and temperature settings to see how they affect the response style!</div>
+      </div>
+
+      <div class="output-meta" id="output-meta" style="display: none;">
+        <div class="meta-item">
+          <span>⏱️</span>
+          <span id="latency-value">0 ms</span>
+        </div>
+        <div class="meta-item">
+          <span>📊</span>
+          <span id="tokens-value">0 tokens</span>
+        </div>
+        <div class="meta-item">
+          <span>🎯</span>
+          <span id="model-used">Creative GPT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  requireAuth();
+
+  const STORAGE_CURRENT = 'promptvault_lab_current';
+
+  // DOM elements
+  const modelSelect = document.getElementById('sim-model');
+  const tempSlider = document.getElementById('sim-temp');
+  const tempValue = document.getElementById('temp-value');
+  const modelInfo = document.getElementById('model-info');
+  const promptInput = document.getElementById('sim-prompt');
+  const outputEl = document.getElementById('sim-output');
+  const outputMeta = document.getElementById('output-meta');
+  const generationProgress = document.getElementById('generation-progress');
+  const progressText = document.getElementById('progress-text');
+  const latencyValue = document.getElementById('latency-value');
+  const tokensValue = document.getElementById('tokens-value');
+  const modelUsed = document.getElementById('model-used');
+
+  // Model configurations
+  const modelConfigs = {
+    creative: {
+      name: "Creative GPT",
+      description: "Generates imaginative, expansive responses with creative examples and storytelling elements.",
+      icon: "🎨",
+      temperature: 0.8,
+      responseStyle: "creative"
+    },
+    strict: {
+      name: "Strict Assistant",
+      description: "Provides precise, concise responses following instructions exactly without extra details.",
+      icon: "📏",
+      temperature: 0.2,
+      responseStyle: "strict"
+    },
+    website: {
+      name: "Website Generator",
+      description: "Specializes in creating structured web content with clear sections and calls-to-action.",
+      icon: "🌐",
+      temperature: 0.6,
+      responseStyle: "website"
+    },
+    developer: {
+      name: "Code Assistant",
+      description: "Focuses on technical explanations, code examples, and detailed implementation guidance.",
+      icon: "💻",
+      temperature: 0.5,
+      responseStyle: "developer"
+    }
+  };
+
+  // Example prompts
+  const examplePrompts = {
+    story: "Write a short story about a robot learning to paint. Include themes of creativity, emotion, and what it means to be human.",
+    explanation: "Explain quantum computing in simple terms that a high school student could understand. Use analogies and avoid technical jargon.",
+    marketing: "Create engaging social media posts for a new coffee shop called 'Morning Bliss' that specializes in artisanal coffee and cozy atmosphere. Include posts for Instagram, Twitter, and Facebook.",
+    code: "Write a Python function that calculates the Fibonacci sequence up to a given number n. Include proper documentation, error handling, and make it efficient."
+  };
+
+  let typingInterval = null;
+  let currentResponse = '';
+  let currentModel = 'creative';
+
+  // Update temperature display
+  function updateTemperatureDisplay() {
+    const value = tempSlider.value;
+    tempValue.textContent = `${value}%`;
+    
+    // Update slider color based on value
+    const percent = (value / 100) * 100;
+    tempSlider.style.background = `linear-gradient(to right, #FFC529 0%, #FFC529 ${percent}%, #F4F4F4 ${percent}%, #F4F4F4 100%)`;
+  }
+
+  // Update model info
+  function updateModelInfo(model) {
+    const config = modelConfigs[model];
+    if (!config) return;
+    
+    modelInfo.innerHTML = `
+      <div class="model-name">${config.name}</div>
+      <div class="model-desc">${config.description}</div>
+    `;
+    
+    // Update preset active state
+    document.querySelectorAll('.model-preset').forEach(preset => {
+      preset.classList.remove('active');
+    });
+    document.querySelector(`.model-preset[data-model="${model}"]`).classList.add('active');
+    
+    currentModel = model;
+  }
+
+  // Load from Lab
+  function loadFromLab() {
+    const raw = localStorage.getItem(STORAGE_CURRENT);
+    if (!raw) {
+      showToast('No prompt found in Lab');
+      return;
+    }
+    try {
+      const p = JSON.parse(raw);
+      promptInput.value = p.description || '';
+      showToast('Prompt loaded from Lab');
+    } catch {
+      showToast('Could not load prompt from Lab');
+    }
+  }
+
+  // Load example prompt
+  function loadExample(type) {
+    const prompt = examplePrompts[type];
+    if (prompt) {
+      promptInput.value = prompt;
+      showToast('Example prompt loaded');
+      
+      // Auto-scroll to prompt input
+      promptInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      promptInput.focus();
+    }
+  }
+
+  // Generate fake response based on model and prompt
+  function generateResponse(prompt, model, temperature) {
+    const config = modelConfigs[model];
+    const base = prompt.slice(0, 100) || 'your input';
+    const tempLevel = temperature / 100;
+    
+    let response = '';
+    
+    switch (model) {
+      case 'creative':
+        response = `🎨 **Creative Mode Response** (Temperature: ${Math.round(tempLevel * 100)}%)
+        
+I'd love to explore "${base}" with you! This is such an interesting topic that deserves a creative approach.
+
+Let me paint you a picture with words...
+
+Imagine a world where ${base.toLowerCase()} becomes the centerpiece of an amazing story. The possibilities are endless! We could explore:
+• The emotional journey behind this concept
+• Unexpected connections and metaphors
+• Rich, descriptive language that brings it to life
+• Creative examples that spark imagination
+
+For instance, what if we approached this from the perspective of someone experiencing it for the first time? The wonder, the discovery, the transformation...
+
+The beauty of creative writing is that we can make the ordinary extraordinary. We can turn "${base}" into a canvas for imagination, where every detail matters and every word creates a new possibility.
+
+Would you like me to dive deeper into any particular aspect? The creative journey has just begun! ✨`;
+        break;
+        
+      case 'strict':
+        response = `📏 **Strict Mode Response** (Temperature: ${Math.round(tempLevel * 100)}%)
+        
+Topic: ${base}
+
+Analysis:
+1. Core subject identified
+2. Key parameters defined
+3. Response structure established
+
+Response:
+Based on the input "${base}", the following information is provided:
+
+- Primary focus: ${base}
+- Required format: Direct response
+- Length: Appropriate to query
+- Tone: Professional and precise
+
+Additional considerations:
+• No unnecessary elaboration
+• Factual accuracy maintained
+• Clear structure followed
+• Direct answer provided
+
+Conclusion: The query "${base}" has been addressed with maximum efficiency and minimal extraneous information.`;
+        break;
+        
+      case 'website':
+        response = `🌐 **Website Generator Response** (Temperature: ${Math.round(tempLevel * 100)}%)
+        
+# ${base} - Web Content Structure
+
+## Hero Section
+**Compelling Headline:** Discover the Power of ${base}
+**Subheading:** Transform your approach with our innovative solution
+**Primary CTA:** Get Started Today
+**Secondary CTA:** Learn More
+
+## Key Features
+✓ **Feature 1:** Enhanced ${base} capabilities
+✓ **Feature 2:** User-friendly interface
+✓ **Feature 3:** Scalable solutions
+✓ **Feature 4:** 24/7 support
+
+## Benefits Section
+**Increased Efficiency**
+Streamline your workflow with our ${base} solution
+
+**Better Results**
+Achieve outstanding outcomes with proven methods
+
+**Cost Effective**
+Maximize ROI while minimizing expenses
+
+## Testimonials
+"Game-changing approach to ${base}! Highly recommended." - Satisfied User
+
+## FAQ Section
+**Q: How does ${base} work?**
+A: Our solution uses advanced technology to deliver exceptional results.
+
+**Q: Is there a free trial?**
+A: Yes, start with our 14-day free trial today!
+
+## Final CTA
+Ready to transform your ${base} experience? [Start Now]`;
+        break;
+        
+      case 'developer':
+        response = `💻 **Developer Mode Response** (Temperature: ${Math.round(tempLevel * 100)}%)
+        
+// Analysis: ${base}
+// Response Type: Technical Implementation
+// Complexity: ${tempLevel > 0.7 ? 'Advanced' : tempLevel > 0.4 ? 'Intermediate' : 'Basic'}
+
+/**
+ * TECHNICAL BREAKDOWN: ${base.toUpperCase()}
+ * 
+ * Implementation Approach:
+ * 1. Define core requirements
+ * 2. Establish architecture
+ * 3. Implement solution
+ * 4. Test and optimize
+ */
+
+// Example Code Structure:
+function handle${base.replace(/[^a-zA-Z0-9]/g, '')}Request(input) {
+    // Input validation
+    if (!input || typeof input !== 'string') {
+        throw new Error('Invalid input provided');
+    }
+    
+    // Core processing logic
+    const processedData = preprocessInput(input);
+    const analysisResult = analyzeContent(processedData);
+    const formattedOutput = formatResponse(analysisResult);
+    
+    return {
+        success: true,
+        data: formattedOutput,
+        metadata: {
+            processingTime: '~150ms',
+            confidence: ${(0.8 + tempLevel * 0.2).toFixed(2)},
+            complexity: 'medium'
+        }
+    };
+}
+
+// Key Considerations:
+// - Error handling for edge cases
+// - Performance optimization
+// - Security implications
+// - Scalability concerns
+
+// Next Steps:
+// 1. Review the architecture
+// 2. Implement unit tests
+// 3. Performance benchmarking
+// 4. Deployment strategy`;
+        break;
+    }
+    
+    return response;
+  }
+
+  // Simulate typing effect
+  function startTyping(text, model) {
+    if (typingInterval) clearInterval(typingInterval);
+    
+    // Show progress
+    generationProgress.style.display = 'block';
+    outputMeta.style.display = 'none';
+    outputEl.innerHTML = '<div class="output-placeholder">Preparing response...</div>';
+    
+    const startTime = performance.now();
+    currentResponse = text;
+    
+    // Simulate processing delay based on response length and temperature
+    const processingTime = Math.max(800, Math.min(3000, text.length * 2));
+    const typingSpeed = 10 + (tempSlider.value / 100) * 20; // Faster typing with higher temperature
+    
+    setTimeout(() => {
+      generationProgress.style.display = 'none';
+      outputEl.innerHTML = '';
+      const cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+      outputEl.appendChild(cursor);
+      
+      let i = 0;
+      const words = text.length;
+      
+      typingInterval = setInterval(() => {
+        if (i >= text.length) {
+          clearInterval(typingInterval);
+          const endTime = performance.now();
+          const latency = Math.round(endTime - startTime);
+          const tokens = Math.round(words / 4);
+          
+          // Update metadata
+          latencyValue.textContent = `${latency} ms`;
+          tokensValue.textContent = `${tokens} tokens`;
+          modelUsed.textContent = modelConfigs[model].name;
+          outputMeta.style.display = 'flex';
+          
+          cursor.remove();
+          return;
+        }
+        
+        cursor.before(text.charAt(i));
+        i++;
+        
+        // Update progress text
+        const progress = Math.round((i / text.length) * 100);
+        progressText.textContent = `Generating response... ${progress}%`;
+        
+      }, typingSpeed);
+    }, processingTime);
+  }
+
+  // Generate response
+  function generateAIResponse() {
+    const prompt = promptInput.value.trim();
+    if (!prompt) {
+      showToast('Please enter a prompt first');
+      return;
+    }
+    
+    const model = modelSelect.value;
+    const temperature = tempSlider.value;
+    const response = generateResponse(prompt, model, temperature);
+    
+    startTyping(response, model);
+  }
+
+  // Copy output to clipboard
+  function copyOutput() {
+    if (!currentResponse) {
+      showToast('No response to copy');
+      return;
+    }
+    
+    navigator.clipboard.writeText(currentResponse).then(() => {
+      showToast('Response copied to clipboard');
+    }).catch(() => {
+      showToast('Could not copy response');
+    });
+  }
+
+  // Clear output
+  function clearOutput() {
+    if (typingInterval) clearInterval(typingInterval);
+    outputEl.innerHTML = '<div class="output-placeholder">Your AI-generated response will appear here...<br><br>Try different models and temperature settings to see how they affect the response style!</div>';
+    outputMeta.style.display = 'none';
+    currentResponse = '';
+    showToast('Output cleared');
+  }
+
+  // Show help modal
+  function showHelpModal() {
+    const modal = document.createElement('div');
+    modal.className = 'help-modal';
+    
+    modal.innerHTML = `
+      <div class="help-content">
+        <div class="help-header">
+          <div class="help-title">
+            <span>❓</span>
+            <span>AI Simulator Help</span>
+          </div>
+          <button class="help-close" onclick="this.closest('.help-modal').remove()">×</button>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>🤖</span>
+            <span>What is AI Simulator?</span>
+          </div>
+          <p style="margin-bottom: 12px; line-height: 1.5;">
+            AI Simulator lets you test how different AI models would respond to your prompts without needing real API access. 
+            It's perfect for experimenting with prompt engineering, understanding AI behavior, and previewing responses.
+          </p>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>💡</span>
+            <span>Why Use AI Simulator?</span>
+          </div>
+          <ul class="help-list">
+            <li><strong>Cost-Free Testing:</strong> Experiment with prompts without API costs</li>
+            <li><strong>Model Comparison:</strong> See how different AI personalities handle the same prompt</li>
+            <li><strong>Temperature Effects:</strong> Understand how creativity settings affect responses</li>
+            <li><strong>Prompt Refinement:</strong> Perfect your prompts before using real AI services</li>
+          </ul>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>🎛️</span>
+            <span>Understanding Settings</span>
+          </div>
+          <div class="use-cases">
+            <div class="use-case">
+              <div class="use-case-title">Model Types</div>
+              <div class="use-case-desc">
+                <strong>Creative:</strong> Imaginative, storytelling responses<br>
+                <strong>Strict:</strong> Precise, factual, no-nonsense<br>
+                <strong>Website:</strong> Structured, marketing-focused content<br>
+                <strong>Developer:</strong> Technical, code-focused responses
+              </div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-title">Temperature</div>
+              <div class="use-case-desc">
+                <strong>Low (0-30%):</strong> Predictable, consistent responses<br>
+                <strong>Medium (40-60%):</strong> Balanced creativity and accuracy<br>
+                <strong>High (70-100%):</strong> Creative, unpredictable, novel ideas
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>🚀</span>
+            <span>How to Use</span>
+          </div>
+          <ol class="help-list">
+            <li><strong>Select Model:</strong> Choose the AI personality that matches your needs</li>
+            <li><strong>Adjust Temperature:</strong> Set creativity level for the response</li>
+            <li><strong>Enter Prompt:</strong> Type your question or use example prompts</li>
+            <li><strong>Generate:</strong> Click to see the simulated AI response</li>
+            <li><strong>Experiment:</strong> Try different settings to compare results</li>
+          </ol>
+        </div>
+        
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #F4F4F4; text-align: center;">
+          <button onclick="this.closest('.help-modal').remove()" style="
+            background: #FFC529;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+          ">Got it!</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Close when clicking outside
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+  }
+
+  // Event listeners
+  tempSlider.addEventListener('input', updateTemperatureDisplay);
+  modelSelect.addEventListener('change', (e) => updateModelInfo(e.target.value));
+  
+  // Model preset clicks
+  document.querySelectorAll('.model-preset').forEach(preset => {
+    preset.addEventListener('click', () => {
+      const model = preset.getAttribute('data-model');
+      modelSelect.value = model;
+      updateModelInfo(model);
+      
+      // Adjust temperature based on model
+      const config = modelConfigs[model];
+      if (config) {
+        tempSlider.value = config.temperature * 100;
+        updateTemperatureDisplay();
+      }
+    });
+  });
+
+  // Example prompt clicks
+  document.getElementById('example-story').addEventListener('click', () => loadExample('story'));
+  document.getElementById('example-explanation').addEventListener('click', () => loadExample('explanation'));
+  document.getElementById('example-marketing').addEventListener('click', () => loadExample('marketing'));
+  document.getElementById('example-code').addEventListener('click', () => loadExample('code'));
+
+  document.getElementById('btn-load-lab').addEventListener('click', loadFromLab);
+  document.getElementById('btn-generate').addEventListener('click', generateAIResponse);
+  document.getElementById('btn-copy-output').addEventListener('click', copyOutput);
+  document.getElementById('btn-clear-output').addEventListener('click', clearOutput);
+  document.getElementById('help-button').addEventListener('click', showHelpModal);
+  document.getElementById('back-home').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .model-preset, .output-action, .help-button, .example-card').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Initialize
+  updateTemperatureDisplay();
+  updateModelInfo('creative');
+  
+  // Auto-focus prompt input
+  setTimeout(() => {
+    promptInput.focus();
+  }, 500);
+</script>
+</body>
+</html>

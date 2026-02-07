@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .profile-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .profile-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    /* Main content */
+    .profile-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+    }
+
+    /* Profile header section */
+    .profile-header-section {
+      text-align: center;
+      margin-bottom: clamp(24px, 6vw, 32px);
+    }
+
+    .avatar-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .avatar-circle {
+      width: clamp(80px, 20vw, 100px);
+      height: clamp(80px, 20vw, 100px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #111111 0%, #333333 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(32px, 8vw, 40px);
+      font-weight: 700;
+      margin: 0 auto clamp(12px, 3vw, 16px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      border: 4px solid #FFFFFF;
+    }
+
+    .avatar-edit {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: clamp(32px, 8vw, 40px);
+      height: clamp(32px, 8vw, 40px);
+      background: #FFC529;
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 3.5vw, 16px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .avatar-edit:active {
+      transform: scale(0.9);
+    }
+
+    .profile-name {
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+
+    .profile-email {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    /* Stats section */
+    .stats-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(20px, 5vw, 24px);
+    }
+
+    .stats-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(12px, 3vw, 16px);
+    }
+
+    .stat-card {
+      background: #F8F9FA;
+      border-radius: 16px;
+      padding: clamp(12px, 3vw, 16px);
+      text-align: center;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .stat-icon {
+      font-size: clamp(20px, 5vw, 24px);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      color: #111111;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #666666;
+      font-weight: 600;
+    }
+
+    /* Info sections */
+    .info-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .section-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 3vw, 16px);
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(12px, 3vw, 16px);
+      background: #F8F9FA;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .info-item:active {
+      background: #FFF7DF;
+    }
+
+    .info-label {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #555555;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #111111;
+      font-weight: 600;
+    }
+
+    .info-action {
+      background: #FFC529;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .info-action:active {
+      background: #FFB800;
+      transform: scale(0.95);
+    }
+
+    /* Progress section */
+    .progress-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .progress-item {
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .progress-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #555555;
+      font-weight: 600;
+    }
+
+    .progress-percent {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #111111;
+      font-weight: 700;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #F4F4F4;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FFC529, #FFB800);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    /* Action buttons */
+    .actions-section {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 3vw, 16px);
+      margin-top: clamp(24px, 6vw, 32px);
+    }
+
+    .action-button {
+      border: none;
+      border-radius: 16px;
+      padding: clamp(16px, 4vw, 20px);
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: #111111;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-secondary:active {
+      background: #F4F4F4;
+      transform: scale(0.98);
+    }
+
+    .btn-danger {
+      background: #FF4D4F;
+      color: #ffffff;
+    }
+
+    .btn-danger:active {
+      background: #FF7875;
+      transform: scale(0.98);
+    }
+
+    /* Settings modal */
+    .settings-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 24px);
+      max-width: 400px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      animation: modalSlide 0.3s ease;
+    }
+
+    @keyframes modalSlide {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .modal-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      color: #111111;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:active {
+      background: #F4F4F4;
+    }
+
+    .modal-field {
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .modal-label {
+      display: block;
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .modal-input {
+      width: 100%;
+      border-radius: 12px;
+      border: 2px solid #F4F4F4;
+      background: #FFFFFF;
+      padding: clamp(12px, 3vw, 14px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .modal-input:focus {
+      border-color: #FFC529;
+      box-shadow: 0 0 0 3px rgba(255, 197, 41, 0.1);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+      margin-top: clamp(20px, 5vw, 24px);
+    }
+
+    .modal-actions button {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: clamp(12px, 3vw, 14px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: clamp(40px, 10vw, 60px) clamp(20px, 5vw, 30px);
+    }
+
+    .empty-icon {
+      font-size: clamp(48px, 12vw, 64px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      opacity: 0.5;
+    }
+
+    .empty-title {
+      font-size: clamp(16px, 4vw, 20px);
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #333333;
+    }
+
+    .empty-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 380px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="profile-header">
+    <div class="back-button" id="back-home">←</div>
+    <div class="profile-title">Profile</div>
+    <div style="width: 44px;"></div> <!-- Spacer for balance -->
+  </div>
+
+  <div class="profile-body">
+    <!-- Profile Header -->
+    <div class="profile-header-section">
+      <div class="avatar-container">
+        <div class="avatar-circle" id="avatar-circle">PV</div>
+        <div class="avatar-edit" id="avatar-edit">✏️</div>
+      </div>
+      <div class="profile-name" id="profile-name">PromptVault User</div>
+      <div class="profile-email" id="profile-email">you@example.com</div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+      <div class="stats-title">
+        <span>📊</span>
+        <span>Your Stats</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💾</div>
+          <div class="stat-value" id="stat-prompts">0</div>
+          <div class="stat-label">Prompts Created</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value" id="stat-debugged">0</div>
+          <div class="stat-label">Prompts Debugged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="stat-lessons">0</div>
+          <div class="stat-label">Lessons Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value" id="stat-pipelines">0</div>
+          <div class="stat-label">Pipelines Built</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="progress-section">
+      <div class="section-title">
+        <span>📈</span>
+        <span>Learning Progress</span>
+      </div>
+      <div class="progress-item">
+        <div class="progress-header">
+          <div class="progress-label">Prompt Engineering Basics</div>
+          <div class="progress-percent" id="progress-basics">0%</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-basics-fill" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-header">
+          <div class="progress-label">Advanced Techniques</div>
+          <div class="progress-percent" id="progress-advanced">0%</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-advanced-fill" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-header">
+          <div class="progress-label">Workflow Mastery</div>
+          <div class="progress-percent" id="progress-workflow">0%</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-workflow-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Info Section -->
+    <div class="info-section">
+      <div class="section-title">
+        <span>👤</span>
+        <span>Account Information</span>
+      </div>
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-label">Member Since</div>
+          <div class="info-value" id="member-since">Today</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Data Storage</div>
+          <div class="info-value" id="data-storage">This Device</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Last Active</div>
+          <div class="info-value" id="last-active">Just now</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Section -->
+    <div class="info-section">
+      <div class="section-title">
+        <span>⚙️</span>
+        <span>Settings</span>
+      </div>
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-label">Edit Profile</div>
+          <button class="info-action" id="btn-edit-profile">Edit</button>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Export Data</div>
+          <button class="info-action" id="btn-export-data">Export</button>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Clear Data</div>
+          <button class="info-action" id="btn-clear-data">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions Section -->
+    <div class="actions-section">
+      <button class="action-button btn-secondary" id="btn-back-to-app">
+        <span>🏠</span>
+        <span>Back to Home</span>
+      </button>
+      <button class="action-button btn-danger" id="btn-logout">
+        <span>🚪</span>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="settings-modal" id="edit-profile-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Edit Profile</div>
+        <button class="modal-close" id="close-edit-modal">×</button>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Name</label>
+        <input type="text" class="modal-input" id="edit-name" placeholder="Your name">
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Email</label>
+        <input type="email" class="modal-input" id="edit-email" placeholder="you@example.com">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-cancel-edit">Cancel</button>
+        <button class="btn-primary" id="btn-save-profile">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Data Modal -->
+  <div class="settings-modal" id="clear-data-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Clear All Data</div>
+        <button class="modal-close" id="close-clear-modal">×</button>
+      </div>
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <div class="empty-title">This action cannot be undone</div>
+        <div class="empty-text">All your prompts, pipelines, and learning progress will be permanently deleted from this device.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-cancel-clear">Cancel</button>
+        <button class="btn-danger" id="btn-confirm-clear">Clear Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  // Must be logged in to see profile
+  requireAuth();
+
+  // DOM elements
+  const avatarCircle = document.getElementById('avatar-circle');
+  const profileName = document.getElementById('profile-name');
+  const profileEmail = document.getElementById('profile-email');
+  
+  // Stats elements
+  const statPrompts = document.getElementById('stat-prompts');
+  const statDebugged = document.getElementById('stat-debugged');
+  const statLessons = document.getElementById('stat-lessons');
+  const statPipelines = document.getElementById('stat-pipelines');
+  
+  // Progress elements
+  const progressBasics = document.getElementById('progress-basics');
+  const progressBasicsFill = document.getElementById('progress-basics-fill');
+  const progressAdvanced = document.getElementById('progress-advanced');
+  const progressAdvancedFill = document.getElementById('progress-advanced-fill');
+  const progressWorkflow = document.getElementById('progress-workflow');
+  const progressWorkflowFill = document.getElementById('progress-workflow-fill');
+  
+  // Info elements
+  const memberSince = document.getElementById('member-since');
+  const lastActive = document.getElementById('last-active');
+  
+  // Modal elements
+  const editProfileModal = document.getElementById('edit-profile-modal');
+  const clearDataModal = document.getElementById('clear-data-modal');
+  const editNameInput = document.getElementById('edit-name');
+  const editEmailInput = document.getElementById('edit-email');
+
+  // Load user data and stats
+  function loadUserData() {
+    const user = getUser();
+    if (user) {
+      // Basic user info
+      profileName.textContent = user.name || 'PromptVault User';
+      profileEmail.textContent = user.email || 'no-email@promptvault';
+      
+      // Set avatar initial
+      const initial = (user.name || 'P V').trim().charAt(0).toUpperCase();
+      avatarCircle.textContent = initial;
+      
+      // Set edit modal values
+      editNameInput.value = user.name || '';
+      editEmailInput.value = user.email || '';
+      
+      // Member since and last active
+      memberSince.textContent = user.createdAt ? formatDate(user.createdAt) : 'Today';
+      lastActive.textContent = 'Just now';
+    }
+    
+    // Load user stats
+    loadUserStats();
+    
+    // Load progress data
+    loadProgressData();
+  }
+
+  // Load user statistics
+  function loadUserStats() {
+    // Load prompts count
+    const prompts = JSON.parse(localStorage.getItem('promptvault_prompts') || '[]');
+    const myPrompts = JSON.parse(localStorage.getItem('promptvault_my_prompts') || '[]');
+    statPrompts.textContent = myPrompts.length;
+    
+    // Load pipelines count
+    const pipelines = JSON.parse(localStorage.getItem('promptvault_pipelines') || '[]');
+    statPipelines.textContent = pipelines.length;
+    
+    // Load tutor progress for lessons completed
+    const tutorProgress = JSON.parse(localStorage.getItem('promptvault_tutor_progress') || '{}');
+    const completedLessons = Object.values(tutorProgress).filter(progress => progress.completed).length;
+    statLessons.textContent = completedLessons;
+    
+    // For debugged prompts, we'll estimate based on usage
+    // In a real app, you'd track this separately
+    statDebugged.textContent = Math.min(myPrompts.length * 2, 15); // Estimate
+  }
+
+  // Load progress data
+  function loadProgressData() {
+    const tutorProgress = JSON.parse(localStorage.getItem('promptvault_tutor_progress') || '{}');
+    
+    // Calculate overall progress
+    const totalTopics = 4; // website, marketing, coding, general
+    const completedTopics = Object.values(tutorProgress).filter(progress => progress.completed).length;
+    const basicsProgress = Math.min(100, (completedTopics / totalTopics) * 100);
+    
+    // Set progress values with animation
+    setTimeout(() => {
+      progressBasics.textContent = `${Math.round(basicsProgress)}%`;
+      progressBasicsFill.style.width = `${basicsProgress}%`;
+      
+      // Advanced progress (based on pipelines and complex prompts)
+      const pipelines = JSON.parse(localStorage.getItem('promptvault_pipelines') || '[]');
+      const advancedProgress = Math.min(100, (pipelines.length / 3) * 100);
+      progressAdvanced.textContent = `${Math.round(advancedProgress)}%`;
+      progressAdvancedFill.style.width = `${advancedProgress}%`;
+      
+      // Workflow progress (combination of all activities)
+      const myPrompts = JSON.parse(localStorage.getItem('promptvault_my_prompts') || '[]');
+      const workflowProgress = Math.min(100, 
+        (basicsProgress * 0.4) + 
+        (advancedProgress * 0.3) + 
+        (Math.min(myPrompts.length / 10, 1) * 30)
+      );
+      progressWorkflow.textContent = `${Math.round(workflowProgress)}%`;
+      progressWorkflowFill.style.width = `${workflowProgress}%`;
+    }, 500);
+  }
+
+  // Format date for display
+  function formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now - date);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    return date.toLocaleDateString();
+  }
+
+  // Show edit profile modal
+  function showEditProfileModal() {
+    editProfileModal.style.display = 'flex';
+  }
+
+  // Hide edit profile modal
+  function hideEditProfileModal() {
+    editProfileModal.style.display = 'none';
+  }
+
+  // Save profile changes
+  function saveProfileChanges() {
+    const newName = editNameInput.value.trim();
+    const newEmail = editEmailInput.value.trim();
+    
+    if (!newName || !newEmail) {
+      showToast('Please fill in all fields');
+      return;
+    }
+    
+    const user = getUser();
+    if (user) {
+      user.name = newName;
+      user.email = newEmail;
+      user.updatedAt = new Date().toISOString();
+      
+      saveUser(user);
+      
+      // Update UI
+      profileName.textContent = user.name;
+      profileEmail.textContent = user.email;
+      const initial = user.name.charAt(0).toUpperCase();
+      avatarCircle.textContent = initial;
+      
+      showToast('Profile updated successfully');
+      hideEditProfileModal();
+    }
+  }
+
+  // Show clear data modal
+  function showClearDataModal() {
+    clearDataModal.style.display = 'flex';
+  }
+
+  // Hide clear data modal
+  function hideClearDataModal() {
+    clearDataModal.style.display = 'none';
+  }
+
+  // Clear all user data
+  function clearAllData() {
+    // Clear all app data
+    const keysToKeep = ['promptvault_user']; // Keep user account
+    
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && !keysToKeep.includes(key)) {
+        localStorage.removeItem(key);
+      }
+    }
+    
+    showToast('All data cleared successfully');
+    hideClearDataModal();
+    
+    // Reload stats
+    setTimeout(() => {
+      loadUserStats();
+      loadProgressData();
+    }, 1000);
+  }
+
+  // Export user data
+  function exportUserData() {
+    const userData = {
+      user: getUser(),
+      prompts: JSON.parse(localStorage.getItem('promptvault_prompts') || '[]'),
+      myPrompts: JSON.parse(localStorage.getItem('promptvault_my_prompts') || '[]'),
+      pipelines: JSON.parse(localStorage.getItem('promptvault_pipelines') || '[]'),
+      tutorProgress: JSON.parse(localStorage.getItem('promptvault_tutor_progress') || '{}'),
+      exportedAt: new Date().toISOString()
+    };
+    
+    const dataStr = JSON.stringify(userData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `promptvault-backup-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showToast('Data exported successfully');
+  }
+
+  // Event listeners
+  document.getElementById('back-home').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  document.getElementById('btn-back-to-app').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    logoutUser();
+    showToast('Logged out successfully');
+    setTimeout(() => {
+      window.location.href = 'login.html';
+    }, 1000);
+  });
+
+  // Edit profile
+  document.getElementById('avatar-edit').addEventListener('click', showEditProfileModal);
+  document.getElementById('btn-edit-profile').addEventListener('click', showEditProfileModal);
+  document.getElementById('close-edit-modal').addEventListener('click', hideEditProfileModal);
+  document.getElementById('btn-cancel-edit').addEventListener('click', hideEditProfileModal);
+  document.getElementById('btn-save-profile').addEventListener('click', saveProfileChanges);
+
+  // Export data
+  document.getElementById('btn-export-data').addEventListener('click', exportUserData);
+
+  // Clear data
+  document.getElementById('btn-clear-data').addEventListener('click', showClearDataModal);
+  document.getElementById('close-clear-modal').addEventListener('click', hideClearDataModal);
+  document.getElementById('btn-cancel-clear').addEventListener('click', hideClearDataModal);
+  document.getElementById('btn-confirm-clear').addEventListener('click', clearAllData);
+
+  // Close modals when clicking outside
+  [editProfileModal, clearDataModal].forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        if (modal === editProfileModal) hideEditProfileModal();
+        if (modal === clearDataModal) hideClearDataModal();
+      }
+    });
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .stat-card, .info-item, .info-action').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Initialize
+  loadUserData();
+</script>
+</body>
+</html>

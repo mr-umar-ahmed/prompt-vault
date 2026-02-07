@@ -1,0 +1,271 @@
+/* Global reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #FFF7DF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111111;
+}
+
+/* Centered app container */
+.app-shell {
+  width: 100%;
+  max-width: 420px;
+  background: #FFF7DF;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Yellow shapes */
+.app-shell::before,
+.app-shell::after {
+  content: "";
+  position: absolute;
+  background: #FFC529;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.app-shell::before {
+  width: 260px;
+  height: 260px;
+  top: -120px;
+  right: -80px;
+}
+
+.app-shell::after {
+  width: 260px;
+  height: 260px;
+  bottom: -140px;
+  left: -100px;
+}
+
+/* Logo / splash */
+.logo-screen,
+.auth-screen {
+  padding: 32px 24px 40px;
+}
+
+/* Fake logo */
+.logo-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  background: #FFC529;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.logo-mark span {
+  font-size: 32px;
+}
+
+.logo-text-main {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.logo-text-sub {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: #555555;
+  margin-top: 4px;
+}
+
+/* Welcome card */
+.welcome-card {
+  background: #FFC529;
+  border-radius: 32px 32px 0 0;
+  padding: 24px 20px 28px;
+  margin-top: 48px;
+}
+
+.welcome-card h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.welcome-card p {
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-bottom: 20px;
+}
+
+/* Buttons row */
+.btn-row {
+  display: flex;
+  gap: 12px;
+}
+
+.btn {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+}
+
+.btn-primary {
+  background: #111111;
+  color: #ffffff;
+}
+
+.btn-outline {
+  background: #ffffff;
+  color: #111111;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Auth header bar */
+.auth-header {
+  background: #FFC529;
+  padding: 20px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auth-header .back {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.auth-header .label {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.auth-header .title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Auth form card */
+.auth-card {
+  margin: 12px 16px 24px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 20px 18px 24px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card p.subtitle {
+  font-size: 13px;
+  color: #666666;
+  margin-bottom: 18px;
+}
+
+/* Inputs */
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  color: #555555;
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  border-radius: 999px;
+  border: none;
+  background: #F4F4F4;
+  padding: 10px 14px;
+  font-size: 13px;
+  outline: none;
+}
+
+.field input:focus {
+  outline: 2px solid #FFC529;
+}
+
+/* Extra row */
+.form-extra {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 11px;
+  color: #777777;
+  margin-bottom: 14px;
+}
+
+/* Main submit button */
+.btn-full {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* Social buttons */
+.social-group {
+  margin-top: 18px;
+}
+
+.social-label {
+  font-size: 11px;
+  text-align: center;
+  color: #888888;
+  margin-bottom: 8px;
+}
+
+.btn-social {
+  width: 100%;
+  border-radius: 999px;
+  border: none;
+  height: 40px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #F4F4F4;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.btn-social span.icon {
+  font-size: 16px;
+}
+
+/* Simple toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111111;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 99;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, -4px);
+}

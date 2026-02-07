@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Prompt Debugger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .dbg-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .dbg-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    /* Main content */
+    .dbg-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+    }
+
+    /* NEW: Help section */
+    .help-section {
+      background: #FFF7DF;
+      border-radius: 16px;
+      padding: clamp(16px, 4vw, 20px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      border: 2px solid rgba(255, 197, 41, 0.3);
+    }
+
+    .help-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: #111111;
+    }
+
+    .help-content {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      line-height: 1.5;
+    }
+
+    .help-tip {
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tip-icon {
+      font-size: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Input section */
+    .dbg-field {
+      margin-bottom: clamp(20px, 5vw, 24px);
+    }
+
+    .dbg-field label {
+      display: block;
+      font-size: clamp(12px, 3vw, 14px);
+      color: #555555;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .dbg-field textarea {
+      width: 100%;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      padding: clamp(14px, 3vw, 16px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      min-height: clamp(140px, 35vw, 180px);
+      resize: vertical;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+
+    .dbg-field textarea:focus {
+      border-color: #FFC529;
+      box-shadow: 0 4px 12px rgba(255, 197, 41, 0.15);
+      background: #FFFFFF;
+    }
+
+    /* NEW: Character counter */
+    .char-counter {
+      text-align: right;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+      margin-top: 6px;
+    }
+
+    /* Action buttons */
+    .dbg-actions {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .dbg-actions button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      height: clamp(44px, 10vw, 48px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #F4F4F4;
+      color: #111111;
+    }
+
+    .btn-secondary:active {
+      background: #E8E8E8;
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: #333333;
+      transform: scale(0.98);
+    }
+
+    /* Results section */
+    .results-section {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Score display */
+    .score-container {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      text-align: center;
+    }
+
+    .score-header {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .score-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 16px);
+      margin-bottom: 12px;
+    }
+
+    .score-circle {
+      width: clamp(80px, 20vw, 100px);
+      height: clamp(80px, 20vw, 100px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(24px, 6vw, 32px);
+      position: relative;
+      background: conic-gradient(#FFC529 var(--score-percent, 0%), #F4F4F4 0%);
+    }
+
+    .score-circle-inner {
+      width: 70%;
+      height: 70%;
+      background: #FFFFFF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .score-label {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .score-description {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      margin-top: 8px;
+    }
+
+    /* NEW: Score breakdown */
+    .score-breakdown {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 16px;
+    }
+
+    .breakdown-header {
+      font-size: clamp(12px, 3vw, 14px);
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #111111;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: clamp(11px, 2.8vw, 13px);
+    }
+
+    .breakdown-name {
+      color: #555555;
+    }
+
+    .breakdown-bar {
+      flex: 1;
+      height: 6px;
+      background: #E9ECEF;
+      border-radius: 3px;
+      margin: 0 10px;
+      overflow: hidden;
+    }
+
+    .breakdown-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .breakdown-score {
+      font-weight: 600;
+      color: #111111;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    /* Issues section */
+    .issues-container {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .issues-header {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .issues-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .issue-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      background: #FFFBF0;
+      border-radius: 12px;
+      border-left: 4px solid #FFC529;
+    }
+
+    .issue-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .issue-content {
+      flex: 1;
+    }
+
+    .issue-title {
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+
+    .issue-desc {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    .issue-suggestion {
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #FF6B35;
+      font-weight: 600;
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: rgba(255, 107, 53, 0.1);
+      border-radius: 8px;
+    }
+
+    /* Improved prompt section */
+    .improved-container {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .improved-header {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .improved-prompt {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: clamp(12px, 3vw, 16px);
+      font-size: clamp(13px, 3.2vw, 15px);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin-bottom: 16px;
+      border: 1px solid #E9ECEF;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .improved-actions {
+      display: flex;
+      gap: clamp(8px, 2vw, 12px);
+    }
+
+    .improved-actions button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      height: clamp(40px, 8vw, 44px);
+      font-size: clamp(12px, 3vw, 14px);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Analysis progress */
+    .analysis-progress {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .progress-spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid #F4F4F4;
+      border-top: 3px solid #FFC529;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    .progress-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Quick fixes */
+    .quick-fixes {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .quick-fixes-header {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #111111;
+    }
+
+    .fix-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fix-button {
+      background: #F4F4F4;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .fix-button:active {
+      background: #FFC529;
+      transform: scale(0.95);
+    }
+
+    /* NEW: Sample prompts */
+    .samples-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .samples-header {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .sample-card {
+      background: #FFF7DF;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .sample-card:hover {
+      border-color: #FFC529;
+      transform: translateY(-2px);
+    }
+
+    .sample-icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .sample-title {
+      font-size: clamp(11px, 2.8vw, 13px);
+      font-weight: 600;
+      color: #111111;
+    }
+
+    /* NEW: Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111111;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 380px) {
+      .dbg-actions,
+      .improved-actions {
+        flex-direction: column;
+      }
+      
+      .score-visual {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .samples-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Score color variations */
+    .score-poor { --score-color: #FF4D4F; }
+    .score-fair { --score-color: #FFA940; }
+    .score-good { --score-color: #FFC529; }
+    .score-excellent { --score-color: #52C41A; }
+
+    .score-poor .score-circle { background: conic-gradient(var(--score-color) var(--score-percent), #F4F4F4 0%); }
+    .score-fair .score-circle { background: conic-gradient(var(--score-color) var(--score-percent), #F4F4F4 0%); }
+    .score-good .score-circle { background: conic-gradient(var(--score-color) var(--score-percent), #F4F4F4 0%); }
+    .score-excellent .score-circle { background: conic-gradient(var(--score-color) var(--score-percent), #F4F4F4 0%); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="dbg-header">
+    <div class="back-button" id="back-home">←</div>
+    <div class="dbg-title">Prompt Debugger</div>
+    <div style="width: 44px;"></div> <!-- Spacer for balance -->
+  </div>
+
+  <div class="dbg-body">
+    <!-- Help section -->
+    <div class="help-section">
+      <div class="help-header">
+        <span>🔍</span>
+        <span>How to Use the Prompt Debugger</span>
+      </div>
+      <div class="help-content">
+        <p>Get detailed feedback on your prompts to improve AI responses. The debugger analyzes:</p>
+        <div class="help-tip">
+          <div class="tip-icon">🎯</div>
+          <div><strong>Clarity:</strong> Clear instructions and specific goals</div>
+        </div>
+        <div class="help-tip">
+          <div class="tip-icon">📋</div>
+          <div><strong>Structure:</strong> Proper formatting and organization</div>
+        </div>
+        <div class="help-tip">
+          <div class="tip-icon">⚡</div>
+          <div><strong>Effectiveness:</strong> Likelihood of getting desired results</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sample prompts -->
+    <div class="samples-section">
+      <div class="samples-header">
+        <span>🚀</span>
+        <span>Try Sample Prompts</span>
+      </div>
+      <div class="samples-grid">
+        <div class="sample-card" data-sample="basic">
+          <div class="sample-icon">📝</div>
+          <div class="sample-title">Basic Prompt</div>
+        </div>
+        <div class="sample-card" data-sample="marketing">
+          <div class="sample-icon">📈</div>
+          <div class="sample-title">Marketing Email</div>
+        </div>
+        <div class="sample-card" data-sample="code">
+          <div class="sample-icon">💻</div>
+          <div class="sample-title">Code Review</div>
+        </div>
+        <div class="sample-card" data-sample="creative">
+          <div class="sample-icon">🎨</div>
+          <div class="sample-title">Creative Writing</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input section -->
+    <div class="dbg-field">
+      <label for="dbg-textarea">Paste or edit your prompt</label>
+      <textarea id="dbg-textarea" placeholder="Paste a prompt here or load from Lab...&#10;&#10;Example:&#10;Write a blog post about artificial intelligence"></textarea>
+      <div class="char-counter" id="char-counter">0 characters</div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="dbg-actions">
+      <button class="btn-secondary" id="btn-load-lab">
+        <span>📂</span>
+        <span>Load from Lab</span>
+      </button>
+      <button class="btn-primary" id="btn-analyze">
+        <span>🔍</span>
+        <span>Analyze Prompt</span>
+      </button>
+    </div>
+
+    <!-- Quick fixes -->
+    <div class="quick-fixes" id="quick-fixes" style="display: none;">
+      <div class="quick-fixes-header">Quick Improvements</div>
+      <div class="fix-buttons">
+        <button class="fix-button" data-fix="role">
+          <span>👤</span>
+          <span>Add Role</span>
+        </button>
+        <button class="fix-button" data-fix="steps">
+          <span>📝</span>
+          <span>Add Steps</span>
+        </button>
+        <button class="fix-button" data-fix="format">
+          <span>📊</span>
+          <span>Add Format</span>
+        </button>
+        <button class="fix-button" data-fix="constraints">
+          <span>🎯</span>
+          <span>Add Constraints</span>
+        </button>
+        <button class="fix-button" data-fix="examples">
+          <span>💡</span>
+          <span>Add Examples</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Analysis progress -->
+    <div class="analysis-progress" id="analysis-progress">
+      <div class="progress-spinner"></div>
+      <div class="progress-text">Analyzing your prompt...</div>
+    </div>
+
+    <!-- Results section -->
+    <div class="results-section" id="results-section">
+      <!-- Score display -->
+      <div class="score-container" id="score-container">
+        <div class="score-header">PROMPT QUALITY SCORE</div>
+        <div class="score-visual">
+          <div class="score-circle" id="score-circle">
+            <div class="score-circle-inner">
+              <span id="score-number">0</span>
+            </div>
+          </div>
+          <div class="score-label" id="score-label">Poor</div>
+        </div>
+        <div class="score-description" id="score-description">Your prompt needs significant improvements</div>
+        
+        <!-- Score breakdown -->
+        <div class="score-breakdown" id="score-breakdown">
+          <div class="breakdown-header">Detailed Analysis</div>
+          <div class="breakdown-item">
+            <span class="breakdown-name">Clarity</span>
+            <div class="breakdown-bar">
+              <div class="breakdown-fill" id="breakdown-clarity" style="width: 0%; background: #FF4D4F;"></div>
+            </div>
+            <span class="breakdown-score" id="breakdown-clarity-score">0/10</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-name">Specificity</span>
+            <div class="breakdown-bar">
+              <div class="breakdown-fill" id="breakdown-specificity" style="width: 0%; background: #FFA940;"></div>
+            </div>
+            <span class="breakdown-score" id="breakdown-specificity-score">0/10</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-name">Structure</span>
+            <div class="breakdown-bar">
+              <div class="breakdown-fill" id="breakdown-structure" style="width: 0%; background: #FFC529;"></div>
+            </div>
+            <span class="breakdown-score" id="breakdown-structure-score">0/10</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-name">Effectiveness</span>
+            <div class="breakdown-bar">
+              <div class="breakdown-fill" id="breakdown-effectiveness" style="width: 0%; background: #52C41A;"></div>
+            </div>
+            <span class="breakdown-score" id="breakdown-effectiveness-score">0/10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issues list -->
+      <div class="issues-container" id="issues-container">
+        <div class="issues-header">
+          <span>⚠️</span>
+          <span>AREAS FOR IMPROVEMENT</span>
+        </div>
+        <div class="issues-list" id="issues-list">
+          <!-- Issues will be populated here -->
+        </div>
+      </div>
+
+      <!-- Improved prompt -->
+      <div class="improved-container" id="improved-container">
+        <div class="improved-header">
+          <span>✨</span>
+          <span>IMPROVED PROMPT</span>
+        </div>
+        <div class="improved-prompt" id="improved-text"></div>
+        <div class="improved-actions">
+          <button class="btn-secondary" id="btn-copy">
+            <span>📋</span>
+            <span>Copy Prompt</span>
+          </button>
+          <button class="btn-primary" id="btn-save-lab">
+            <span>💾</span>
+            <span>Save to Lab</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  requireAuth();
+
+  const STORAGE_CURRENT = 'promptvault_lab_current';
+  const STORAGE_PROMPTS = 'promptvault_prompts';
+  const STORAGE_MY = 'promptvault_my_prompts';
+
+  // Sample prompts
+  const samplePrompts = {
+    basic: `Write a blog post about artificial intelligence`,
+    marketing: `Create a marketing email for our new product launch`,
+    code: `Review this code and suggest improvements`,
+    creative: `Write a short story about a robot who becomes an artist`
+  };
+
+  // DOM elements
+  const textArea = document.getElementById('dbg-textarea');
+  const charCounter = document.getElementById('char-counter');
+  const resultsSection = document.getElementById('results-section');
+  const analysisProgress = document.getElementById('analysis-progress');
+  const quickFixes = document.getElementById('quick-fixes');
+  const scoreContainer = document.getElementById('score-container');
+  const scoreCircle = document.getElementById('score-circle');
+  const scoreNumber = document.getElementById('score-number');
+  const scoreLabel = document.getElementById('score-label');
+  const scoreDescription = document.getElementById('score-description');
+  const scoreBreakdown = document.getElementById('score-breakdown');
+  const issuesContainer = document.getElementById('issues-container');
+  const issuesList = document.getElementById('issues-list');
+  const improvedContainer = document.getElementById('improved-container');
+  const improvedText = document.getElementById('improved-text');
+  const toast = document.getElementById('toast');
+
+  // Analysis criteria
+  const analysisCriteria = [
+    {
+      key: 'role',
+      words: ['you are', 'act as', 'role of', 'as a', 'expert'],
+      label: 'Clear AI Role',
+      description: 'Define a specific role for the AI to adopt',
+      suggestion: 'Add: "You are an expert [role]..."',
+      fix: 'You are an expert in this field. ',
+      category: 'clarity'
+    },
+    {
+      key: 'audience',
+      words: ['for', 'audience', 'target', 'user', 'reader', 'customers'],
+      label: 'Target Audience',
+      description: 'Specify who the output is intended for',
+      suggestion: 'Add: "The target audience is..."',
+      fix: 'The target audience is [specify your audience]. ',
+      category: 'specificity'
+    },
+    {
+      key: 'goal',
+      words: ['goal', 'objective', 'purpose', 'aim', 'intent'],
+      label: 'Clear Objective',
+      description: 'State the primary goal of the prompt',
+      suggestion: 'Add: "The main goal is to..."',
+      fix: 'The main goal is to [specify your objective]. ',
+      category: 'clarity'
+    },
+    {
+      key: 'steps',
+      words: ['step', 'first', 'second', 'then', 'next', 'finally', 'bullet'],
+      label: 'Step-by-step Instructions',
+      description: 'Break down complex tasks into clear steps',
+      suggestion: 'Add numbered steps or bullet points',
+      fix: 'Please follow these steps:\n1. First, ...\n2. Then, ...\n3. Finally, ...\n',
+      category: 'structure'
+    },
+    {
+      key: 'format',
+      words: ['format', 'structure', 'layout', 'json', 'markdown', 'table', 'list'],
+      label: 'Output Format',
+      description: 'Specify how the response should be structured',
+      suggestion: 'Specify: "Format the response as..."',
+      fix: 'Format the response as [specify format]. ',
+      category: 'structure'
+    },
+    {
+      key: 'constraints',
+      words: ['limit', 'words', 'characters', 'tone', 'style', 'avoid', 'don\'t'],
+      label: 'Constraints & Guidelines',
+      description: 'Set boundaries and specific requirements',
+      suggestion: 'Add: "Use a [tone] tone and limit to [number] words"',
+      fix: 'Use a [specify tone] tone and limit the response to [number] words. ',
+      category: 'specificity'
+    },
+    {
+      key: 'examples',
+      words: ['example', 'for instance', 'such as', 'like'],
+      label: 'Examples Provided',
+      description: 'Include examples to clarify expectations',
+      suggestion: 'Add: "For example..."',
+      fix: 'For example: [provide an example]\n',
+      category: 'effectiveness'
+    }
+  ];
+
+  // Show toast notification
+  function showToast(message, duration = 3000) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, duration);
+  }
+
+  // Update character counter
+  function updateCharCounter() {
+    const count = textArea.value.length;
+    charCounter.textContent = `${count} characters`;
+  }
+
+  // Load sample prompt
+  function loadSamplePrompt(sampleKey) {
+    const sample = samplePrompts[sampleKey];
+    if (!sample) return;
+    
+    textArea.value = sample;
+    updateCharCounter();
+    showToast(`Loaded ${sampleKey} sample`);
+    
+    // Show quick fixes when there's content
+    if (textArea.value.trim()) {
+      quickFixes.style.display = 'block';
+    }
+  }
+
+  // Load from Lab function
+  function loadFromLab() {
+    const raw = localStorage.getItem(STORAGE_CURRENT);
+    if (!raw) {
+      showToast('No prompt found in Lab');
+      return;
+    }
+    try {
+      const p = JSON.parse(raw);
+      textArea.value = p.description || '';
+      updateCharCounter();
+      showToast('Prompt loaded from Lab');
+      
+      // Show quick fixes when there's content
+      if (textArea.value.trim()) {
+        quickFixes.style.display = 'block';
+      }
+    } catch {
+      showToast('Could not load prompt from Lab');
+    }
+  }
+
+  // Analyze prompt function
+  function analyzePrompt() {
+    const text = textArea.value.trim();
+    if (!text) {
+      showToast('Please enter a prompt to analyze');
+      return;
+    }
+
+    // Show loading state
+    analysisProgress.style.display = 'block';
+    resultsSection.style.display = 'none';
+    quickFixes.style.display = 'none';
+
+    // Simulate analysis delay
+    setTimeout(() => {
+      performAnalysis(text);
+    }, 1500);
+  }
+
+  // Perform actual analysis
+  function performAnalysis(text) {
+    let score = 10;
+    const issues = [];
+    const metCriteria = [];
+    
+    // Category scores
+    const categoryScores = {
+      clarity: { total: 0, max: 2 },
+      specificity: { total: 0, max: 2 },
+      structure: { total: 0, max: 2 },
+      effectiveness: { total: 0, max: 1 }
+    };
+
+    // Check each criterion
+    analysisCriteria.forEach(criterion => {
+      const hasCriterion = criterion.words.some(word => 
+        text.toLowerCase().includes(word.toLowerCase())
+      );
+      
+      if (!hasCriterion) {
+        score -= 1.5; // Deduct points for missing criteria
+        issues.push(criterion);
+      } else {
+        metCriteria.push(criterion);
+        // Add to category score
+        categoryScores[criterion.category].total += 1;
+      }
+    });
+
+    // Calculate category percentages
+    const categoryPercentages = {};
+    Object.keys(categoryScores).forEach(category => {
+      const cat = categoryScores[category];
+      cat.percentage = (cat.total / cat.max) * 100;
+      categoryPercentages[category] = cat.percentage;
+    });
+
+    // Ensure score is within bounds
+    score = Math.max(0, Math.min(10, score));
+
+    // Hide progress and show results
+    analysisProgress.style.display = 'none';
+    resultsSection.style.display = 'block';
+    quickFixes.style.display = 'block';
+
+    // Update score display
+    updateScoreDisplay(score, categoryPercentages);
+    
+    // Update issues list
+    updateIssuesList(issues);
+    
+    // Generate improved prompt
+    generateImprovedPrompt(text, issues, metCriteria);
+  }
+
+  // Update score display with visual feedback
+  function updateScoreDisplay(score, categoryPercentages) {
+    const percent = (score / 10) * 100;
+    scoreNumber.textContent = score.toFixed(1);
+    
+    // Set score class and label based on score
+    let label = 'Excellent';
+    let description = 'Your prompt is well-structured and comprehensive';
+    let scoreClass = 'score-excellent';
+    
+    if (score <= 3) {
+      label = 'Poor';
+      description = 'Your prompt needs significant improvements';
+      scoreClass = 'score-poor';
+    } else if (score <= 6) {
+      label = 'Fair';
+      description = 'Your prompt has potential but needs refinement';
+      scoreClass = 'score-fair';
+    } else if (score <= 8) {
+      label = 'Good';
+      description = 'Your prompt is good but could be more specific';
+      scoreClass = 'score-good';
+    }
+    
+    scoreLabel.textContent = label;
+    scoreDescription.textContent = description;
+    scoreContainer.className = `score-container ${scoreClass}`;
+    scoreCircle.style.setProperty('--score-percent', `${percent}%`);
+    
+    // Update breakdown
+    document.getElementById('breakdown-clarity').style.width = `${categoryPercentages.clarity}%`;
+    document.getElementById('breakdown-specificity').style.width = `${categoryPercentages.specificity}%`;
+    document.getElementById('breakdown-structure').style.width = `${categoryPercentages.structure}%`;
+    document.getElementById('breakdown-effectiveness').style.width = `${categoryPercentages.effectiveness}%`;
+    
+    document.getElementById('breakdown-clarity-score').textContent = 
+      `${Math.round(categoryPercentages.clarity / 10)}/10`;
+    document.getElementById('breakdown-specificity-score').textContent = 
+      `${Math.round(categoryPercentages.specificity / 10)}/10`;
+    document.getElementById('breakdown-structure-score').textContent = 
+      `${Math.round(categoryPercentages.structure / 10)}/10`;
+    document.getElementById('breakdown-effectiveness-score').textContent = 
+      `${Math.round(categoryPercentages.effectiveness / 10)}/10`;
+  }
+
+  // Update issues list
+  function updateIssuesList(issues) {
+    issuesList.innerHTML = '';
+    
+    if (issues.length === 0) {
+      issuesContainer.style.display = 'none';
+      return;
+    }
+    
+    issuesContainer.style.display = 'block';
+    
+    issues.forEach(issue => {
+      const issueEl = document.createElement('div');
+      issueEl.className = 'issue-item';
+      issueEl.innerHTML = `
+        <div class="issue-icon">⚠️</div>
+        <div class="issue-content">
+          <div class="issue-title">${issue.label}</div>
+          <div class="issue-desc">${issue.description}</div>
+          <div class="issue-suggestion">Suggestion: ${issue.suggestion}</div>
+        </div>
+      `;
+      issuesList.appendChild(issueEl);
+    });
+  }
+
+  // Generate improved prompt
+  function generateImprovedPrompt(originalText, issues, metCriteria) {
+    let improved = originalText;
+    
+    // Add missing improvements
+    issues.forEach(issue => {
+      if (!improved.includes(issue.fix)) {
+        improved += '\n\n' + issue.fix;
+      }
+    });
+    
+    // Add general improvements template
+    if (issues.length > 0) {
+      improved += '\n\nPlease ensure your response:\n';
+      improved += '• Is comprehensive and well-structured\n';
+      improved += '• Provides specific examples where helpful\n';
+      improved += '• Maintains a professional and helpful tone\n';
+      improved += '• Addresses the core request thoroughly';
+    }
+    
+    improvedText.textContent = improved;
+    improvedContainer.style.display = 'block';
+  }
+
+  // Apply quick fix
+  function applyQuickFix(fixType) {
+    const criterion = analysisCriteria.find(c => c.key === fixType);
+    if (!criterion) return;
+    
+    const currentText = textArea.value;
+    textArea.value = currentText + '\n\n' + criterion.fix;
+    showToast(`Added ${criterion.label.toLowerCase()}`);
+    
+    // Auto-scroll to bottom
+    textArea.scrollTop = textArea.scrollHeight;
+    updateCharCounter();
+  }
+
+  // Save improved prompt to Lab
+  function saveToLab() {
+    const improvedPrompt = improvedText.textContent;
+    if (!improvedPrompt.trim()) {
+      showToast('No improved prompt to save');
+      return;
+    }
+
+    // Create a prompt object
+    const promptObj = {
+      id: 'debug_' + Date.now(),
+      title: 'Improved Prompt - ' + new Date().toLocaleDateString(),
+      category: 'Improved',
+      tags: ['debugged', 'improved'],
+      description: improvedPrompt,
+      difficulty: 'Intermediate'
+    };
+
+    // Save to current lab
+    localStorage.setItem(STORAGE_CURRENT, JSON.stringify(promptObj));
+    
+    // Also save to prompts list
+    const prompts = JSON.parse(localStorage.getItem(STORAGE_PROMPTS) || '[]');
+    const myPrompts = JSON.parse(localStorage.getItem(STORAGE_MY) || '[]');
+    
+    prompts.push(promptObj);
+    myPrompts.push(promptObj);
+    
+    localStorage.setItem(STORAGE_PROMPTS, JSON.stringify(prompts));
+    localStorage.setItem(STORAGE_MY, JSON.stringify(myPrompts));
+    
+    showToast('Improved prompt saved to Lab');
+    
+    // Navigate to Lab after a delay
+    setTimeout(() => {
+      window.location.href = 'lab.html';
+    }, 1000);
+  }
+
+  // Event listeners
+  document.getElementById('btn-load-lab').addEventListener('click', loadFromLab);
+  document.getElementById('btn-analyze').addEventListener('click', analyzePrompt);
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    const text = improvedText.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Improved prompt copied to clipboard');
+    }).catch(() => {
+      showToast('Could not copy prompt');
+    });
+  });
+  
+  document.getElementById('btn-save-lab').addEventListener('click', saveToLab);
+
+  // Sample prompt buttons
+  document.querySelectorAll('.sample-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      const sampleKey = e.currentTarget.getAttribute('data-sample');
+      loadSamplePrompt(sampleKey);
+    });
+  });
+
+  // Quick fix buttons
+  document.querySelectorAll('.fix-button').forEach(button => {
+    button.addEventListener('click', (e) => {
+      const fixType = e.currentTarget.getAttribute('data-fix');
+      applyQuickFix(fixType);
+    });
+  });
+
+  // Back button
+  document.getElementById('back-home').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  // Textarea input - show quick fixes when there's content
+  textArea.addEventListener('input', () => {
+    updateCharCounter();
+    if (textArea.value.trim()) {
+      quickFixes.style.display = 'block';
+    } else {
+      quickFixes.style.display = 'none';
+    }
+  });
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .fix-button, .sample-card').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Auto-focus textarea on load for better UX
+  setTimeout(() => {
+    textArea.focus();
+  }, 500);
+</script>
+</body>
+</html>

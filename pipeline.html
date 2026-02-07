@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PromptVault – Pipeline Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Mobile-first responsive design */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #FFF7DF;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Enhanced header */
+    .pipe-header {
+      background: linear-gradient(135deg, #FFC529 0%, #FFB800 100%);
+      padding: clamp(20px, 6vw, 28px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 20px rgba(255, 197, 41, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .back-button {
+      font-size: clamp(20px, 5vw, 24px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .back-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    .pipe-title {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    .help-button {
+      font-size: clamp(18px, 4.5vw, 20px);
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .help-button:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.95);
+    }
+
+    /* Main content */
+    .pipe-body {
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3vw, 20px) clamp(80px, 10vw, 100px);
+    }
+
+    /* Introduction Section */
+    .intro-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      border-left: 4px solid #FFC529;
+    }
+
+    .intro-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .intro-icon {
+      font-size: clamp(20px, 5vw, 24px);
+    }
+
+    .intro-title {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .intro-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .intro-card {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 3px solid #FFC529;
+    }
+
+    .intro-card-title {
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .intro-card-text {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #666666;
+      line-height: 1.4;
+    }
+
+    /* Quick Start Guide */
+    .guide-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .guide-title {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .guide-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-number {
+      background: #FFC529;
+      color: #111111;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+
+    .step-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+      line-height: 1.5;
+    }
+
+    /* Toolbar */
+    .pipe-toolbar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(8px, 2vw, 12px);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    @media (max-width: 480px) {
+      .pipe-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toolbar-button {
+      background: #FFFFFF;
+      border: 2px solid #F4F4F4;
+      border-radius: 16px;
+      padding: clamp(12px, 3vw, 16px);
+      font-size: clamp(12px, 3vw, 14px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .toolbar-button:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .toolbar-button.primary {
+      background: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+
+    .toolbar-button.primary:active {
+      background: #333333;
+    }
+
+    .tooltip {
+      position: relative;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      width: 200px;
+      background: #111111;
+      color: #FFFFFF;
+      text-align: center;
+      border-radius: 8px;
+      padding: 8px 12px;
+      position: absolute;
+      z-index: 1000;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .tooltip-text::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #111111 transparent transparent transparent;
+    }
+
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Canvas container */
+    .canvas-container {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      min-height: clamp(300px, 75vw, 400px);
+      position: relative;
+      overflow: auto;
+      border: 2px dashed transparent;
+      transition: all 0.3s ease;
+    }
+
+    .canvas-container.drag-over {
+      border-color: #FFC529;
+      background: #FFFBF0;
+    }
+
+    .canvas-placeholder {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #999999;
+      font-size: clamp(13px, 3.2vw, 15px);
+      max-width: 80%;
+    }
+
+    .placeholder-icon {
+      font-size: clamp(48px, 12vw, 64px);
+      margin-bottom: clamp(12px, 3vw, 16px);
+      opacity: 0.5;
+    }
+
+    /* Pipeline canvas */
+    .pipe-canvas {
+      position: relative;
+      min-height: 400px;
+      width: 100%;
+      background: 
+        radial-gradient(circle at 20px 20px, rgba(255, 197, 41, 0.1) 2px, transparent 0),
+        radial-gradient(circle at 40px 40px, rgba(255, 197, 41, 0.05) 2px, transparent 0);
+      background-size: 60px 60px;
+    }
+
+    /* Node styles */
+    .pipe-node {
+      position: absolute;
+      width: clamp(140px, 35vw, 180px);
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: clamp(12px, 3vw, 16px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      cursor: move;
+      border: 2px solid #FFFFFF;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .pipe-node:active {
+      transform: scale(1.02);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .pipe-node.dragging {
+      z-index: 100;
+      opacity: 0.9;
+    }
+
+    .pipe-node-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(8px, 2vw, 12px);
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F4F4F4;
+    }
+
+    .node-icon {
+      font-size: clamp(16px, 4vw, 20px);
+      margin-right: 8px;
+    }
+
+    .pipe-node-title {
+      font-size: clamp(12px, 3vw, 14px);
+      font-weight: 700;
+      color: #111111;
+      flex: 1;
+    }
+
+    .pipe-node-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .node-action {
+      background: none;
+      border: none;
+      font-size: clamp(14px, 3.5vw, 18px);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .node-action:active {
+      background: #F4F4F4;
+    }
+
+    .pipe-node textarea {
+      width: 100%;
+      border: 1px solid #F4F4F4;
+      border-radius: 12px;
+      background: #F8F9FA;
+      padding: clamp(8px, 2vw, 12px);
+      font-size: clamp(11px, 2.8vw, 13px);
+      resize: vertical;
+      outline: none;
+      min-height: clamp(60px, 15vw, 80px);
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .pipe-node textarea:focus {
+      border-color: #FFC529;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(255, 197, 41, 0.1);
+    }
+
+    /* Node connections */
+    .node-connection {
+      position: absolute;
+      background: #FFC529;
+      height: 3px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .connection-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #FFC529;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 15;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .connection-handle.output {
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .connection-handle.input {
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Output section */
+    .output-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(12px, 3vw, 16px);
+    }
+
+    .output-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .output-action {
+      background: #F4F4F4;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .output-action:active {
+      background: #E8E8E8;
+      transform: scale(0.95);
+    }
+
+    .pipe-output {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #333333;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: clamp(60px, 15vw, 80px);
+      padding: clamp(12px, 3vw, 16px);
+      background: #F8F9FA;
+      border-radius: 12px;
+      border: 1px solid #F4F4F4;
+    }
+
+    .output-placeholder {
+      color: #999999;
+      font-style: italic;
+    }
+
+    /* Node templates */
+    .templates-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .templates-title {
+      font-size: clamp(14px, 3.5vw, 16px);
+      font-weight: 700;
+      margin-bottom: clamp(12px, 3vw, 16px);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: clamp(8px, 2vw, 12px);
+    }
+
+    .template-card {
+      background: #F8F9FA;
+      border: 2px solid #F4F4F4;
+      border-radius: 12px;
+      padding: clamp(12px, 3vw, 16px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .template-card:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .template-icon {
+      font-size: clamp(20px, 5vw, 24px);
+      margin-bottom: 8px;
+    }
+
+    .template-name {
+      font-size: clamp(11px, 2.8vw, 13px);
+      font-weight: 600;
+      color: #111111;
+    }
+
+    /* Pipeline status */
+    .pipeline-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: #777777;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #52C41A;
+    }
+
+    .status-dot.unsaved {
+      background: #FFC529;
+    }
+
+    .status-dot.error {
+      background: #FF4D4F;
+    }
+
+    /* Execution progress */
+    .execution-progress {
+      display: none;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+      text-align: center;
+    }
+
+    .progress-steps {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .progress-steps::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #F4F4F4;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .progress-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #F4F4F4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      position: relative;
+      z-index: 2;
+    }
+
+    .progress-step.active {
+      background: #FFC529;
+      color: #FFFFFF;
+    }
+
+    .progress-step.completed {
+      background: #52C41A;
+      color: #FFFFFF;
+    }
+
+    .progress-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: #666666;
+    }
+
+    /* Bottom safe area */
+    .safe-area-bottom {
+      height: env(safe-area-inset-bottom);
+      background: transparent;
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Node types with different colors */
+    .node-input { border-left: 4px solid #52C41A; }
+    .node-process { border-left: 4px solid #1890FF; }
+    .node-output { border-left: 4px solid #722ED1; }
+    .node-decision { border-left: 4px solid #FA8C16; }
+
+    /* Help Modal */
+    .help-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .help-content {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .help-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .help-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .help-section {
+      margin-bottom: 20px;
+    }
+
+    .help-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-list {
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+
+    .help-list li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .use-cases {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .use-case {
+      background: #F8F9FA;
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 3px solid #FFC529;
+    }
+
+    .use-case-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .use-case-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    /* Example pipelines */
+    .examples-section {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: clamp(16px, 4vw, 20px);
+    }
+
+    .examples-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .examples-title {
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .example-card {
+      background: #F8F9FA;
+      border: 2px solid #F4F4F4;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .example-card:active {
+      background: #FFF7DF;
+      border-color: #FFC529;
+      transform: scale(0.98);
+    }
+
+    .example-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .example-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111111;
+    }
+
+    .example-desc {
+      font-size: 12px;
+      color: #666666;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="pipe-header">
+    <div class="back-button" id="back-home">←</div>
+    <div class="pipe-title">Pipeline Builder</div>
+    <div class="help-button" id="help-button">?</div>
+  </div>
+
+  <div class="pipe-body">
+    <!-- Introduction Section -->
+    <div class="intro-section">
+      <div class="intro-header">
+        <div class="intro-icon">⚡</div>
+        <div class="intro-title">What is Pipeline Builder?</div>
+      </div>
+      <div class="intro-text">
+        Build visual workflows by connecting different processing steps. Create complex AI prompt sequences, 
+        content generation pipelines, or data processing workflows in an intuitive drag-and-drop interface.
+      </div>
+      
+      <div class="intro-grid">
+        <div class="intro-card">
+          <div class="intro-card-title">🎯 Visual Workflows</div>
+          <div class="intro-card-text">See your entire process flow at a glance with connected nodes</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">🔄 Step-by-Step</div>
+          <div class="intro-card-text">Break down complex tasks into manageable, connected steps</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-title">💾 Save & Reuse</div>
+          <div class="intro-card-text">Save your pipelines and load them anytime for repeated use</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Start Guide -->
+    <div class="guide-section">
+      <div class="guide-header">
+        <div class="intro-icon">🚀</div>
+        <div class="guide-title">Quick Start Guide</div>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <div class="step-title">Add Nodes</div>
+            <div class="step-text">Click "Add Node" or use the templates to add different types of processing steps</div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <div class="step-title">Connect & Configure</div>
+            <div class="step-text">Drag nodes to arrange them, click the connection icon (🔗) to link nodes, and edit the text in each node</div>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <div class="step-title">Save & Run</div>
+            <div class="step-text">Save your pipeline and click "Run Pipeline" to see your workflow in action</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example Pipelines -->
+    <div class="examples-section">
+      <div class="examples-header">
+        <div class="intro-icon">📋</div>
+        <div class="examples-title">Example Pipelines</div>
+      </div>
+      <div class="examples-grid">
+        <div class="example-card" id="example-blog">
+          <div class="example-icon">📝</div>
+          <div class="example-name">Blog Post Generator</div>
+          <div class="example-desc">Research → Outline → Write → Review workflow</div>
+        </div>
+        <div class="example-card" id="example-social">
+          <div class="example-icon">📱</div>
+          <div class="example-name">Social Media Pipeline</div>
+          <div class="example-desc">Content → Format → Schedule → Publish workflow</div>
+        </div>
+        <div class="example-card" id="example-analysis">
+          <div class="example-icon">📊</div>
+          <div class="example-name">Data Analysis</div>
+          <div class="example-desc">Collect → Clean → Analyze → Visualize workflow</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Templates Section -->
+    <div class="templates-section">
+      <div class="templates-title">
+        <span>📦</span>
+        <span>Quick Templates</span>
+      </div>
+      <div class="templates-grid">
+        <div class="template-card" data-template="input">
+          <div class="template-icon">📥</div>
+          <div class="template-name">Input</div>
+        </div>
+        <div class="template-card" data-template="process">
+          <div class="template-icon">⚙️</div>
+          <div class="template-name">Process</div>
+        </div>
+        <div class="template-card" data-template="output">
+          <div class="template-icon">📤</div>
+          <div class="template-name">Output</div>
+        </div>
+        <div class="template-card" data-template="decision">
+          <div class="template-icon">🤔</div>
+          <div class="template-name">Decision</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="pipe-toolbar">
+      <button class="toolbar-button tooltip" id="btn-add-node">
+        <span>➕</span>
+        <span>Add Node</span>
+        <span class="tooltip-text">Add a new processing node to your pipeline</span>
+      </button>
+      <button class="toolbar-button tooltip" id="btn-save-pipe">
+        <span>💾</span>
+        <span>Save Pipeline</span>
+        <span class="tooltip-text">Save your current pipeline for later use</span>
+      </button>
+      <button class="toolbar-button tooltip" id="btn-load-pipe">
+        <span>📂</span>
+        <span>Load Pipeline</span>
+        <span class="tooltip-text">Load a previously saved pipeline</span>
+      </button>
+      <button class="toolbar-button primary tooltip" id="btn-run-pipe">
+        <span>🚀</span>
+        <span>Run Pipeline</span>
+        <span class="tooltip-text">Execute your pipeline and see the results</span>
+      </button>
+    </div>
+
+    <!-- Execution Progress -->
+    <div class="execution-progress" id="execution-progress">
+      <div class="progress-steps">
+        <div class="progress-step" id="step-1">1</div>
+        <div class="progress-step" id="step-2">2</div>
+        <div class="progress-step" id="step-3">3</div>
+        <div class="progress-step" id="step-4">4</div>
+      </div>
+      <div class="progress-text" id="progress-text">Initializing pipeline execution...</div>
+    </div>
+
+    <!-- Canvas -->
+    <div class="canvas-container" id="canvas-container">
+      <div class="pipe-canvas" id="pipe-canvas">
+        <!-- Nodes will be added here dynamically -->
+      </div>
+      <div class="canvas-placeholder" id="canvas-placeholder">
+        <div class="placeholder-icon">⚡</div>
+        <div>Add your first node to start building</div>
+        <div style="font-size: smaller; margin-top: 8px; line-height: 1.4;">
+          Drag nodes to move them<br>
+          Click 🔗 to connect nodes<br>
+          Edit text in each node to customize
+        </div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="pipeline-status">
+      <div class="status-dot unsaved" id="status-dot"></div>
+      <span id="status-text">Ready to build</span>
+    </div>
+
+    <!-- Output Section -->
+    <div class="output-section">
+      <div class="output-header">
+        <div class="output-title">
+          <span>📊</span>
+          <span>Pipeline Output</span>
+        </div>
+        <div class="output-actions">
+          <button class="output-action" id="btn-copy-output">
+            <span>📋</span>
+            <span>Copy</span>
+          </button>
+          <button class="output-action" id="btn-clear-output">
+            <span>🗑️</span>
+            <span>Clear</span>
+          </button>
+        </div>
+      </div>
+      <div class="pipe-output" id="pipe-output">
+        <span class="output-placeholder">Build a pipeline and click Run to see the results here...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-area-bottom"></div>
+
+</div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  requireAuth();
+
+  const STORAGE_PIPELINES = 'promptvault_pipelines';
+  const STORAGE_CURRENT = 'promptvault_current_pipeline';
+
+  // DOM elements
+  const canvas = document.getElementById('pipe-canvas');
+  const canvasContainer = document.getElementById('canvas-container');
+  const canvasPlaceholder = document.getElementById('canvas-placeholder');
+  const outputEl = document.getElementById('pipe-output');
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+  const executionProgress = document.getElementById('execution-progress');
+  const progressText = document.getElementById('progress-text');
+
+  // Pipeline state
+  let nodes = [];
+  let connections = [];
+  let nextNodeId = 1;
+  let isDragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+  let hasUnsavedChanges = false;
+
+  // Node templates
+  const nodeTemplates = {
+    input: {
+      title: 'Input',
+      icon: '📥',
+      type: 'node-input',
+      defaultText: 'User input or data source...'
+    },
+    process: {
+      title: 'Process',
+      icon: '⚙️',
+      type: 'node-process',
+      defaultText: 'Data processing or transformation...'
+    },
+    output: {
+      title: 'Output',
+      icon: '📤',
+      type: 'node-output',
+      defaultText: 'Final result or output...'
+    },
+    decision: {
+      title: 'Decision',
+      icon: '🤔',
+      type: 'node-decision',
+      defaultText: 'Condition or branching logic...'
+    }
+  };
+
+  // Load pipelines from localStorage
+  function getPipelines() {
+    const raw = localStorage.getItem(STORAGE_PIPELINES);
+    if (!raw) return [];
+    try { return JSON.parse(raw); } catch { return []; }
+  }
+
+  function savePipelines(list) {
+    localStorage.setItem(STORAGE_PIPELINES, JSON.stringify(list));
+  }
+
+  // Create node data
+  function createNodeData(template = 'process', x = 50, y = 50) {
+    const templateData = nodeTemplates[template] || nodeTemplates.process;
+    return {
+      id: `node_${nextNodeId++}`,
+      x: x,
+      y: y,
+      type: templateData.type,
+      title: templateData.title,
+      icon: templateData.icon,
+      text: templateData.defaultText
+    };
+  }
+
+  // Update pipeline status
+  function updatePipelineStatus(saved = false) {
+    hasUnsavedChanges = !saved;
+    
+    if (saved) {
+      statusDot.className = 'status-dot';
+      statusText.textContent = 'All changes saved';
+    } else {
+      statusDot.className = 'status-dot unsaved';
+      statusText.textContent = 'Unsaved changes';
+    }
+    
+    // Show/hide canvas placeholder
+    if (nodes.length > 0) {
+      canvasPlaceholder.style.display = 'none';
+    } else {
+      canvasPlaceholder.style.display = 'block';
+    }
+  }
+
+  // Render nodes
+  function renderNodes() {
+    canvas.innerHTML = '';
+    
+    // Render connections first (so they appear behind nodes)
+    renderConnections();
+    
+    // Render nodes
+    nodes.forEach(node => {
+      const nodeEl = document.createElement('div');
+      nodeEl.className = `pipe-node ${node.type}`;
+      nodeEl.style.left = node.x + 'px';
+      nodeEl.style.top = node.y + 'px';
+      nodeEl.dataset.id = node.id;
+
+      nodeEl.innerHTML = `
+        <div class="pipe-node-header">
+          <div style="display: flex; align-items: center;">
+            <span class="node-icon">${node.icon}</span>
+            <div class="pipe-node-title">${node.title}</div>
+          </div>
+          <div class="pipe-node-actions">
+            <button class="node-action" data-action="connect">🔗</button>
+            <button class="node-action" data-action="delete">×</button>
+          </div>
+        </div>
+        <textarea placeholder="Describe this step...">${node.text}</textarea>
+        <div class="connection-handle input"></div>
+        <div class="connection-handle output"></div>
+      `;
+
+      // Textarea event
+      const textarea = nodeEl.querySelector('textarea');
+      textarea.addEventListener('input', (e) => {
+        node.text = e.target.value;
+        updatePipelineStatus(false);
+      });
+
+      // Delete button
+      const deleteBtn = nodeEl.querySelector('[data-action="delete"]');
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteNode(node.id);
+      });
+
+      // Connect button
+      const connectBtn = nodeEl.querySelector('[data-action="connect"]');
+      connectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showConnectionMenu(node);
+      });
+
+      // Drag functionality
+      nodeEl.addEventListener('mousedown', startDrag);
+      nodeEl.addEventListener('touchstart', startDrag, { passive: false });
+
+      canvas.appendChild(nodeEl);
+    });
+  }
+
+  // Render connections
+  function renderConnections() {
+    // Clear existing connections
+    document.querySelectorAll('.node-connection').forEach(el => el.remove());
+    
+    connections.forEach(conn => {
+      const fromNode = nodes.find(n => n.id === conn.from);
+      const toNode = nodes.find(n => n.id === conn.to);
+      
+      if (!fromNode || !toNode) return;
+      
+      const connectionEl = document.createElement('div');
+      connectionEl.className = 'node-connection';
+      
+      // Calculate connection line
+      const fromX = fromNode.x + 140;
+      const fromY = fromNode.y + 60;
+      const toX = toNode.x;
+      const toY = toNode.y + 60;
+      
+      const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+      const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+      
+      connectionEl.style.width = length + 'px';
+      connectionEl.style.left = fromX + 'px';
+      connectionEl.style.top = fromY + 'px';
+      connectionEl.style.transform = `rotate(${angle}deg)`;
+      connectionEl.style.transformOrigin = '0 0';
+      
+      canvas.appendChild(connectionEl);
+    });
+  }
+
+  // Start dragging node
+  function startDrag(e) {
+    e.preventDefault();
+    const nodeEl = e.currentTarget;
+    const nodeId = nodeEl.dataset.id;
+    const node = nodes.find(n => n.id === nodeId);
+    
+    if (!node) return;
+    
+    isDragging = true;
+    nodeEl.classList.add('dragging');
+    
+    const rect = nodeEl.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    
+    if (e.type === 'mousedown') {
+      dragOffsetX = e.clientX - rect.left;
+      dragOffsetY = e.clientY - rect.top;
+      
+      document.addEventListener('mousemove', drag);
+      document.addEventListener('mouseup', stopDrag);
+    } else {
+      const touch = e.touches[0];
+      dragOffsetX = touch.clientX - rect.left;
+      dragOffsetY = touch.clientY - rect.top;
+      
+      document.addEventListener('touchmove', drag, { passive: false });
+      document.addEventListener('touchend', stopDrag);
+    }
+    
+    function drag(e) {
+      if (!isDragging) return;
+      
+      let clientX, clientY;
+      if (e.type === 'mousemove') {
+        clientX = e.clientX;
+        clientY = e.clientY;
+      } else {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      }
+      
+      const x = clientX - canvasRect.left - dragOffsetX;
+      const y = clientY - canvasRect.top - dragOffsetY;
+      
+      // Update node position
+      node.x = Math.max(0, x);
+      node.y = Math.max(0, y);
+      
+      renderNodes();
+      updatePipelineStatus(false);
+    }
+    
+    function stopDrag() {
+      isDragging = false;
+      nodeEl.classList.remove('dragging');
+      
+      document.removeEventListener('mousemove', drag);
+      document.removeEventListener('mouseup', stopDrag);
+      document.removeEventListener('touchmove', drag);
+      document.removeEventListener('touchend', stopDrag);
+    }
+  }
+
+  // Delete node
+  function deleteNode(nodeId) {
+    nodes = nodes.filter(n => n.id !== nodeId);
+    connections = connections.filter(c => c.from !== nodeId && c.to !== nodeId);
+    renderNodes();
+    updatePipelineStatus(false);
+  }
+
+  // Show connection menu
+  function showConnectionMenu(fromNode) {
+    const availableNodes = nodes.filter(n => n.id !== fromNode.id && !connections.some(c => c.from === fromNode.id && c.to === n.id));
+    
+    if (availableNodes.length === 0) {
+      showToast('No available nodes to connect');
+      return;
+    }
+    
+    const menu = document.createElement('div');
+    menu.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    `;
+    
+    menu.innerHTML = `
+      <div style="
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        max-width: 300px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+      ">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="margin: 0; font-size: 18px;">Connect to Node</h3>
+          <button onclick="this.closest('[style]').remove()" style="background: none; border: none; font-size: 24px; cursor: pointer;">×</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${availableNodes.map(node => `
+            <button onclick="connectNodes('${fromNode.id}', '${node.id}'); this.closest('[style]').remove()" style="
+              background: #F4F4F4;
+              border: none;
+              border-radius: 12px;
+              padding: 12px 16px;
+              text-align: left;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            ">
+              <span>${node.icon}</span>
+              <span>${node.title}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(menu);
+    
+    // Close when clicking outside
+    menu.addEventListener('click', (e) => {
+      if (e.target === menu) {
+        menu.remove();
+      }
+    });
+  }
+
+  // Connect nodes
+  function connectNodes(fromId, toId) {
+    connections.push({ from: fromId, to: toId });
+    renderNodes();
+    updatePipelineStatus(false);
+    showToast('Nodes connected');
+  }
+
+  // Add new node
+  function addNode(template = 'process') {
+    const newNode = createNodeData(template, 50 + nodes.length * 20, 50 + nodes.length * 10);
+    nodes.push(newNode);
+    renderNodes();
+    updatePipelineStatus(false);
+    showToast(`Added ${nodeTemplates[template].title} node`);
+  }
+
+  // Save pipeline
+  function savePipeline() {
+    const pipelineList = getPipelines();
+    const pipelineId = 'pipe_' + Date.now();
+    
+    const pipeline = {
+      id: pipelineId,
+      name: `Pipeline ${pipelineList.length + 1}`,
+      nodes: nodes,
+      connections: connections,
+      createdAt: new Date().toISOString()
+    };
+    
+    pipelineList.push(pipeline);
+    savePipelines(pipelineList);
+    
+    // Save as current pipeline
+    localStorage.setItem(STORAGE_CURRENT, JSON.stringify(pipeline));
+    
+    updatePipelineStatus(true);
+    showToast('Pipeline saved successfully');
+  }
+
+  // Load pipeline
+  function loadPipeline() {
+    const pipelineList = getPipelines();
+    if (pipelineList.length === 0) {
+      showToast('No saved pipelines yet');
+      return;
+    }
+    
+    // For simplicity, load the most recent pipeline
+    const latest = pipelineList[pipelineList.length - 1];
+    nodes = latest.nodes || [];
+    connections = latest.connections || [];
+    nextNodeId = Math.max(...nodes.map(n => parseInt(n.id.split('_')[1])), 0) + 1;
+    
+    renderNodes();
+    updatePipelineStatus(true);
+    showToast('Loaded latest pipeline');
+  }
+
+  // Run pipeline simulation
+  function runPipeline() {
+    if (nodes.length === 0) {
+      showToast('Add at least one node to run the pipeline');
+      return;
+    }
+    
+    executionProgress.style.display = 'block';
+    outputEl.innerHTML = '<span class="output-placeholder">Executing pipeline...</span>';
+    
+    // Reset progress steps
+    document.querySelectorAll('.progress-step').forEach((step, index) => {
+      step.className = 'progress-step';
+      if (index === 0) step.classList.add('active');
+    });
+    
+    // Simulate pipeline execution
+    let currentStep = 0;
+    const totalSteps = Math.min(nodes.length, 4);
+    
+    const executeStep = () => {
+      if (currentStep >= totalSteps) {
+        // Pipeline complete
+        progressText.textContent = 'Pipeline execution complete!';
+        
+        // Generate output
+        const summary = nodes.map((n, idx) => 
+          `${idx + 1}. ${n.title}: ${n.text.slice(0, 50)}${n.text.length > 50 ? '...' : ''}`
+        ).join('\n\n');
+        
+        outputEl.innerHTML = `Pipeline executed successfully! 🎉\n\nExecution Summary:\n${summary}\n\nTotal Steps: ${nodes.length}\nStatus: Completed`;
+        
+        // Hide progress after delay
+        setTimeout(() => {
+          executionProgress.style.display = 'none';
+        }, 2000);
+        
+        return;
+      }
+      
+      // Update progress
+      document.querySelectorAll('.progress-step').forEach((step, index) => {
+        step.className = 'progress-step';
+        if (index < currentStep) step.classList.add('completed');
+        if (index === currentStep) step.classList.add('active');
+      });
+      
+      progressText.textContent = `Executing step ${currentStep + 1} of ${totalSteps}: ${nodes[currentStep].title}`;
+      
+      currentStep++;
+      setTimeout(executeStep, 1000);
+    };
+    
+    executeStep();
+  }
+
+  // Copy output
+  function copyOutput() {
+    const text = outputEl.textContent;
+    if (!text || text.includes('Build a pipeline')) {
+      showToast('No output to copy');
+      return;
+    }
+    
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Output copied to clipboard');
+    }).catch(() => {
+      showToast('Could not copy output');
+    });
+  }
+
+  // Clear output
+  function clearOutput() {
+    outputEl.innerHTML = '<span class="output-placeholder">Build a pipeline and click Run to see the results here...</span>';
+    showToast('Output cleared');
+  }
+
+  // Show help modal
+  function showHelpModal() {
+    const modal = document.createElement('div');
+    modal.className = 'help-modal';
+    
+    modal.innerHTML = `
+      <div class="help-content">
+        <div class="help-header">
+          <div class="help-title">
+            <span>❓</span>
+            <span>Pipeline Builder Help</span>
+          </div>
+          <button class="help-close" onclick="this.closest('.help-modal').remove()">×</button>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>🎯</span>
+            <span>What is Pipeline Builder?</span>
+          </div>
+          <p style="margin-bottom: 12px; line-height: 1.5;">
+            Pipeline Builder is a visual tool that lets you create workflows by connecting different processing steps. 
+            It's perfect for designing complex AI prompt sequences, content generation pipelines, or any multi-step process.
+          </p>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>💡</span>
+            <span>Why Use Pipeline Builder?</span>
+          </div>
+          <ul class="help-list">
+            <li><strong>Visual Planning:</strong> See your entire workflow at a glance</li>
+            <li><strong>Step-by-Step Logic:</strong> Break down complex tasks into manageable steps</li>
+            <li><strong>Reusable Workflows:</strong> Save and reuse your best pipeline designs</li>
+            <li><strong>Collaboration:</strong> Share pipeline designs with team members</li>
+          </ul>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>🚀</span>
+            <span>Common Use Cases</span>
+          </div>
+          <div class="use-cases">
+            <div class="use-case">
+              <div class="use-case-title">📝 Content Creation</div>
+              <div class="use-case-desc">Research → Outline → Write → Edit → Publish workflows</div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-title">🤖 AI Prompt Chains</div>
+              <div class="use-case-desc">Multi-step AI interactions with conditional logic</div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-title">📊 Data Processing</div>
+              <div class="use-case-desc">Collect → Clean → Analyze → Visualize workflows</div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-title">🔄 Marketing Automation</div>
+              <div class="use-case-desc">Lead → Nurture → Convert → Follow-up sequences</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="help-section">
+          <div class="help-section-title">
+            <span>🎮</span>
+            <span>How to Use</span>
+          </div>
+          <ol class="help-list">
+            <li><strong>Add Nodes:</strong> Click "Add Node" or use templates to add steps</li>
+            <li><strong>Connect Nodes:</strong> Click the connection icon (🔗) to link steps</li>
+            <li><strong>Configure:</strong> Edit the text in each node to customize the step</li>
+            <li><strong>Arrange:</strong> Drag nodes to organize your workflow</li>
+            <li><strong>Save & Run:</strong> Save your pipeline and test the execution</li>
+          </ol>
+        </div>
+        
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #F4F4F4; text-align: center;">
+          <button onclick="this.closest('.help-modal').remove()" style="
+            background: #FFC529;
+            color: #111;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+          ">Got it!</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Close when clicking outside
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+  }
+
+  // Load example pipelines
+  function loadExample(type) {
+    nodes = [];
+    connections = [];
+    nextNodeId = 1;
+    
+    switch(type) {
+      case 'blog':
+        // Blog post generator example
+        nodes = [
+          createNodeData('input', 50, 50),
+          createNodeData('process', 250, 50),
+          createNodeData('process', 450, 50),
+          createNodeData('output', 650, 50)
+        ];
+        
+        nodes[0].text = 'Topic: Artificial Intelligence in Healthcare';
+        nodes[1].text = 'Research latest AI healthcare applications and gather statistics';
+        nodes[2].text = 'Write engaging blog post with real-world examples';
+        nodes[3].text = 'Review and optimize for SEO, then publish';
+        
+        connections = [
+          { from: nodes[0].id, to: nodes[1].id },
+          { from: nodes[1].id, to: nodes[2].id },
+          { from: nodes[2].id, to: nodes[3].id }
+        ];
+        break;
+        
+      case 'social':
+        // Social media pipeline example
+        nodes = [
+          createNodeData('input', 50, 50),
+          createNodeData('process', 250, 50),
+          createNodeData('decision', 450, 50),
+          createNodeData('output', 650, 50)
+        ];
+        
+        nodes[0].text = 'Product launch announcement content';
+        nodes[1].text = 'Format for different platforms (Twitter, Instagram, LinkedIn)';
+        nodes[2].text = 'Check optimal posting times and audience engagement';
+        nodes[3].text = 'Schedule and publish across all platforms';
+        
+        connections = [
+          { from: nodes[0].id, to: nodes[1].id },
+          { from: nodes[1].id, to: nodes[2].id },
+          { from: nodes[2].id, to: nodes[3].id }
+        ];
+        break;
+        
+      case 'analysis':
+        // Data analysis example
+        nodes = [
+          createNodeData('input', 50, 50),
+          createNodeData('process', 250, 50),
+          createNodeData('process', 450, 50),
+          createNodeData('output', 650, 50)
+        ];
+        
+        nodes[0].text = 'Raw sales data from Q1 2024';
+        nodes[1].text = 'Clean data, remove duplicates, handle missing values';
+        nodes[2].text = 'Analyze trends, calculate metrics, identify patterns';
+        nodes[3].text = 'Generate visualizations and summary report';
+        
+        connections = [
+          { from: nodes[0].id, to: nodes[1].id },
+          { from: nodes[1].id, to: nodes[2].id },
+          { from: nodes[2].id, to: nodes[3].id }
+        ];
+        break;
+    }
+    
+    renderNodes();
+    updatePipelineStatus(false);
+    showToast(`Loaded ${type} example pipeline`);
+  }
+
+  // Event listeners
+  document.getElementById('btn-add-node').addEventListener('click', () => addNode());
+  document.getElementById('btn-save-pipe').addEventListener('click', savePipeline);
+  document.getElementById('btn-load-pipe').addEventListener('click', loadPipeline);
+  document.getElementById('btn-run-pipe').addEventListener('click', runPipeline);
+  document.getElementById('btn-copy-output').addEventListener('click', copyOutput);
+  document.getElementById('btn-clear-output').addEventListener('click', clearOutput);
+  document.getElementById('help-button').addEventListener('click', showHelpModal);
+  document.getElementById('back-home').addEventListener('click', () => {
+    if (hasUnsavedChanges) {
+      if (confirm('You have unsaved changes. Are you sure you want to leave?')) {
+        window.location.href = 'index.html';
+      }
+    } else {
+      window.location.href = 'index.html';
+    }
+  });
+
+  // Template buttons
+  document.querySelectorAll('.template-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const template = card.getAttribute('data-template');
+      addNode(template);
+    });
+  });
+
+  // Example pipeline buttons
+  document.getElementById('example-blog').addEventListener('click', () => loadExample('blog'));
+  document.getElementById('example-social').addEventListener('click', () => loadExample('social'));
+  document.getElementById('example-analysis').addEventListener('click', () => loadExample('analysis'));
+
+  // Ripple effect for buttons
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${x}px;
+      top: ${y}px;
+    `;
+    
+    button.style.position = 'relative';
+    button.appendChild(ripple);
+    
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  }
+
+  // Add ripple to all buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', createRipple);
+  });
+
+  // Touch feedback for interactive elements
+  document.querySelectorAll('.back-button, .template-card, .toolbar-button, .output-action, .help-button, .example-card').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.95)';
+    }, { passive: true });
+    
+    el.addEventListener('touchend', function() {
+      this.style.transform = '';
+    }, { passive: true });
+  });
+
+  // Initialize
+  updatePipelineStatus(true);
+</script>
+</body>
+</html>
